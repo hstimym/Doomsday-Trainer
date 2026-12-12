@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doomsday Trainer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{
+  --bg:#e9efe8; --ink:#12332f; --soft:#5d7771; --card:#f6f9f4; --line:#c4d3c8;
+  --ok:#2f7a4d; --bad:#c4472f; --pick:#12332f;
+  --all:#1f6fb2;
+  --w:min(88vw,50vh);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1b1510; --ink:#efe8df; --soft:#ada195; --card:#261e18; --line:#3d332a; --ok:#5fc388; --bad:#ef7a62; --pick:#efe8df; --all:#6cb4ee}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:Georgia,"Times New Roman",serif;
+  display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+  overflow:hidden;touch-action:manipulation;
+}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 0;font-size:15px;color:var(--soft)}
+header b{color:var(--ink);font-weight:700}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.hb{display:flex;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+#gear,#statBtn,#langBtn{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;min-height:0}
+#date{text-align:center;line-height:1.1;white-space:nowrap;font-size:clamp(20px,7.6vw,52px);font-variant-numeric:lining-nums}
+#date .y{font-weight:700}
+#wheel{position:relative;width:var(--w);height:var(--w);border-radius:50%;background:var(--card);border:1px solid var(--line)}
+.n{
+  position:absolute;width:21%;height:21%;margin:-10.5% 0 0 -10.5%;border-radius:50%;
+  border:2px solid #bb4c1b;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:clamp(24px,8vw,38px);font-weight:700;line-height:1;transition:transform .08s,background .15s;
+}
+.n small{font-size:11px;font-weight:400;color:var(--soft);margin-top:2px}
+.n:active{transform:scale(.93)}
+.n.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.n.ok small{color:#fff}
+.n.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.n.bad small{color:#fff}
+#mid{position:absolute;inset:30%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:15px;color:var(--soft);pointer-events:none}
+#mid strong{font-size:clamp(32px,10vw,46px);line-height:1;color:var(--ink)}
+#mid .dn{font-size:clamp(15px,4.6vw,20px);color:var(--ink);margin-top:4px}
+#mid .tm{font-size:clamp(14px,4vw,17px);margin-top:4px}
+.locked .n{pointer-events:none}
+.btnrow{display:flex;gap:10px;width:var(--w)}
+#nextBtn{visibility:hidden;flex:1;font-size:22px;font-weight:700;padding:14px 0;border-radius:14px;border:none;background:var(--ink);color:var(--bg)}
+#nextBtn:active,#whyBtn:active{transform:scale(.98)}
+#whyBtn{display:none;width:56px;font-size:24px;font-weight:700;border-radius:14px;border:2px solid var(--ink);background:var(--bg)}
+#explain{position:fixed;inset:0;background:var(--bg);padding:calc(env(safe-area-inset-top) + 20px) 20px 20px;display:none;flex-direction:column;gap:14px;overflow:auto;z-index:6;user-select:text;-webkit-user-select:text}
+#explain.open{display:flex}
+#explain h2{margin:0;font-size:24px}
+#explain ol{margin:0;padding-left:22px;font-size:17px;line-height:1.45}
+#explain li{margin-bottom:14px}
+#explain li b{font-weight:700}
+#explain .sub{display:block;color:var(--soft);font-size:15px}
+#explain .final{font-size:19px;padding:12px 14px;border:2px solid var(--ok);border-radius:12px;background:var(--card)}
+
+#settings{position:fixed;inset:0;background:var(--bg);padding:calc(env(safe-area-inset-top) + 20px) 20px 20px;display:none;flex-direction:column;gap:18px;overflow:auto;z-index:5}
+#settings.open{display:flex}
+#settings h2{margin:0;font-size:26px}
+label{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--soft)}
+input[type=number],input[type=text]{font:inherit;font-size:22px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.row{display:flex;gap:12px}
+.row label{flex:1}
+.chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink)}
+.chk input{width:22px;height:22px;accent-color:var(--ink)}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+textarea,input{user-select:text;-webkit-user-select:text}
+textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%;resize:none}
+#bkmsg,#gmsg{font-size:14px;color:var(--soft);min-height:18px}
+.presets button,.tools button,.act button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;font-size:15px}
+.act{display:flex;gap:10px;margin-top:auto}
+.act .primary{flex:1;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+#stats{position:fixed;inset:0;background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);display:none;justify-content:center;z-index:6}
+#stats.open{display:flex}
+.stwrap{width:100%;max-width:720px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.sthead{display:flex;justify-content:space-between;align-items:center}
+.sthead h2{margin:0;font-size:24px}
+#stClose{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-size:15px}
+#stBody{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#stats h3{margin:0;font-size:15px;font-weight:700}
+.note,.empty{font-size:12px;color:var(--soft);margin:0;line-height:1.35}
+.empty{font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.cards .card{grid-column:span 2}
+.cards .card:nth-child(n+4){grid-column:span 3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
+.card b{display:block;font-size:clamp(17px,5vw,24px)}
+.card span{font-size:11px;color:var(--soft);line-height:1.2;display:block}
+.card span.sub{font-size:12px;margin-top:1px}
+#chart{flex:1;min-height:110px;position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#yax{position:absolute;left:0;top:0}
+#sc{position:absolute;left:34px;right:0;top:0;bottom:0;overflow-x:scroll;overflow-y:hidden;scrollbar-width:thin}
+#sc svg{display:block}
+.charthead{display:flex;justify-content:space-between;align-items:center}
+.zb{display:flex;gap:6px}
+#tip{position:absolute;pointer-events:none;display:none;z-index:3;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:7px 11px;font-size:13px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.28);white-space:nowrap}
+#tip.no{border-left-color:var(--bad)}
+#tip .tl{color:var(--soft);font-size:12px}
+#tip .tr{font-size:15px;display:flex;align-items:center;gap:7px}
+#tip .bd{font-style:normal;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:var(--ok)}
+#tip.no .bd{background:var(--bad)}
+.allrow{font-size:14px}
+.zb button{width:40px;height:32px;padding:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.zb button:disabled{opacity:.35}
+.days{flex:0 1 30%;min-height:80px;overflow:auto}
+.tt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tt th{position:sticky;top:0;background:var(--bg);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+.tt td{padding:5px 8px;border-bottom:1px solid var(--line)}
+.tt .ok{color:var(--ok)}.tt .no{color:var(--bad)}
+.day{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.day span:last-child{color:var(--soft);text-align:right}
+#confirm{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:24px;z-index:10}
+#confirm.open{display:flex}
+#confirm .box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:340px;width:100%;display:flex;flex-direction:column;gap:18px;font-size:17px;line-height:1.4}
+#confirm .btns{display:flex;gap:10px}
+#confirm .btns button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
+#confirm #cfYes{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
+#monPop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+#monPop.open{display:flex}
+#monPop .box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:380px;width:100%;max-height:92vh;display:flex;flex-direction:column;gap:12px}
+#monPop .mt{font-size:19px;font-weight:700}
+.mlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.mlist label{flex-direction:row;align-items:center;gap:10px;padding:7px 0;font-size:16px;color:var(--ink)}
+.mlist input{width:20px;height:20px;accent-color:var(--ink)}
+#monErr{color:var(--bad);font-size:14px;min-height:18px}
+#monPop .btns{display:flex;gap:10px}
+#monPop .btns button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
+#monPop .btns .primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+#monPop .btns button:disabled{opacity:.4}
+#err{color:var(--bad);font-size:14px;min-height:18px}
+
+/* wide screens: everything scales with the window height so the proportions stay the same at any size */
+@media (min-width:700px){
+  :root{--w:min(38vh,88vw)}
+  #date{font-size:min(6.2vh,7.6vw)}
+  .n{font-size:calc(var(--w)*.12)}
+  #mid strong{font-size:calc(var(--w)*.14)}
+  #mid .dn{font-size:calc(var(--w)*.0625)}
+  #mid .tm{font-size:calc(var(--w)*.047)}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="stats">
+    <span>Score <b id="score">0/0</b></span>
+    <span>Streak <b id="streak">0</b></span>
+    <span id="timebox" style="display:none">Time <b id="time">0.0s</b></span>
+  </div>
+  <div class="hb"><button id="langBtn">EN</button><button id="statBtn">Stats</button><button id="gear" aria-label="Settings">Settings</button></div>
+</header>
+
+<main id="game">
+  <div id="date"><span id="md"></span> <span class="y" id="yr"></span></div>
+  <div id="wheel"><div id="mid"></div></div>
+  <div class="btnrow"><button id="nextBtn">Next</button><button id="whyBtn" aria-label="Explain the calculation">?</button></div>
+</main>
+
+<section id="explain">
+  <h2 id="exTitle"></h2>
+  <ol id="exSteps"></ol>
+  <div class="act"><button id="exClose" class="primary">Close</button></div>
+</section>
+
+<section id="stats">
+  <div class="stwrap">
+    <div class="sthead"><h2>Statistics</h2><button id="stClose">Close</button></div>
+    <div id="stBody"></div>
+  </div>
+</section>
+
+<div id="confirm"><div class="box"><div id="cfMsg"></div><div class="btns"><button id="cfNo">Cancel</button><button id="cfYes">OK</button></div></div></div>
+
+<div id="monPop"><div class="box">
+  <div class="mt">Months to train</div>
+  <div class="mlist" id="monList"></div>
+  <div id="monErr"></div>
+  <div class="btns"><button id="monAll"></button><button id="monDone" class="primary">Done</button></div>
+</div></div>
+
+<section id="settings">
+  <h2>Settings</h2>
+  <div class="row">
+    <label>From year<input id="from" type="number" inputmode="numeric" min="1" max="9999"></label>
+    <label>To year<input id="to" type="number" inputmode="numeric" min="1" max="9999"></label>
+  </div>
+  <div class="presets">
+    <button data-r="1800,2199">1800–2199</button>
+    <button data-r="1900,1999">1900s</button>
+    <button data-r="2000,2099">2000s</button>
+    <button data-r="1583,2400">1583–2400</button>
+  </div>
+  <div class="tools"><button id="monBtn"></button></div>
+  <label class="chk"><input id="names" type="checkbox"> Show day names on the wheel</label>
+  <label class="chk"><input id="timer" type="checkbox"> Show timer</label>
+  <label>Backup (stats and timing log)
+    <textarea id="bk" rows="3" spellcheck="false" autocapitalize="off" placeholder="Tap Export to get a code, or paste a code here and tap Import"></textarea>
+  </label>
+  <div class="tools"><button id="exp">Export stats</button><button id="imp">Import stats</button></div>
+  <div id="bkmsg"></div>
+  <label>Google sync (saves to your own Google Drive, browser only)</label>
+  <div class="tools"><button id="gsign">Sign in</button><button id="gout">Sign out</button></div>
+  <div id="gmsg"></div>
+  <div id="err"></div>
+  <div class="act">
+    <button id="reset">Reset score</button>
+    <button id="save" class="primary">Save and play</button>
+  </div>
+</section>
+
+<script>
+(function(){
+  var DAY_L={en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],fr:["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"]};
+  var MON_L={en:["January","February","March","April","May","June","July","August","September","October","November","December"],fr:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]};
+  var lang="en",DAYS=DAY_L.en,MONTHS=MON_L.en,lastSecs="0.0";
+  var FR={"Streak": "Série", "Time": "Temps", "Stats": "Stats", "Settings": "Réglages", "Next": "Suivant", "Close": "Fermer", "Statistics": "Statistiques", "From year": "De l'année", "To year": "À l'année", "Show day names on the wheel": "Afficher les noms des jours sur la roue", "Show timer": "Afficher le chronomètre", "Backup (stats and timing log)": "Sauvegarde (stats, temps et réglages)", "Export stats": "Exporter les stats", "Import stats": "Importer les stats", "Google sync (saves to your own Google Drive, browser only)": "Synchro Google (dans votre propre Google Drive, navigateur uniquement)", "Sign in": "Se connecter", "Sign out": "Se déconnecter", "Reset score": "Réinitialiser le score", "Save and play": "Enregistrer et jouer", "Cancel": "Annuler", "Reset": "Réinitialiser", "Import": "Importer", "Day of the week?": "Jour de la semaine ?", "Enter years between 1 and 9999.": "Entrez des années entre 1 et 9999.", "The first year must not be later than the last year.": "La première année ne doit pas être après la dernière.", "Reset your score, streak and timing log? This cannot be undone.": "Réinitialiser votre score, votre série et l'historique des temps ? Cette action est irréversible.", "Replace the stats on this device with the imported ones ({0} answers, {1} timed)?": "Remplacer les stats de cet appareil par celles importées ({0} réponses, {1} chronométrées) ?", "Code copied. Keep it somewhere safe, such as a note to yourself.": "Code copié. Gardez-le en lieu sûr, par exemple dans une note.", "Code ready. Select all and copy it.": "Code prêt. Sélectionnez tout et copiez-le.", "Paste your backup code in the box first.": "Collez d'abord votre code de sauvegarde dans la zone.", "That does not look like a valid backup code.": "Ce code de sauvegarde n'est pas valide.", "Imported.": "Importé.", "Tap Export to get a code, or paste a code here and tap Import": "Appuyez sur Exporter pour obtenir un code, ou collez un code ici puis appuyez sur Importer", "Could not load Google's sign-in script. Check your connection.": "Impossible de charger le script de connexion Google. Vérifiez votre connexion.", "Sign-in failed: {0}": "Échec de la connexion : {0}", "Not signed in ({0}). Tap Sign in in Settings.": "Non connecté ({0}). Appuyez sur Se connecter dans les réglages.", "Syncing...": "Synchronisation...", "Synced at {0}": "Synchronisé à {0}", "Google session expired. Tap Sign in in Settings to reconnect.": "Session Google expirée. Appuyez sur Se connecter dans les réglages.", "Google session expired. Tap Sign in to reconnect.": "Session Google expirée. Appuyez sur Se connecter.", "Google session expired. Reconnecting...": "Session Google expirée. Reconnexion...", "The Google Drive API is not switched on in your Google Cloud project. Enable it under APIs & Services > Library > Google Drive API, wait a minute, then tap Sign in.": "L'API Google Drive n'est pas activée dans votre projet Google Cloud. Activez-la dans APIs & Services > Library > Google Drive API, attendez une minute, puis appuyez sur Se connecter.", "Google refused access (403). Make sure the Drive API is enabled and that you tick the Drive permission box in Google's popup, then tap Sign in.": "Google a refusé l'accès (403). Vérifiez que l'API Drive est activée et cochez la permission Drive dans la fenêtre Google, puis appuyez sur Se connecter.", "Sync failed ({0}). Tap Sign in to try again.": "Échec de la synchronisation ({0}). Appuyez sur Se connecter pour réessayer.", "Google sync needs the page to be opened from http://localhost or a web address, not directly as a file.": "La synchro Google nécessite d'ouvrir la page depuis http://localhost ou une adresse web, pas directement comme fichier.", "Signed out. Your data stays in your Drive and on this device.": "Déconnecté. Vos données restent dans votre Drive et sur cet appareil.", "No correct timed answers yet. Turn on the timer in Settings and your answer times will be logged here.": "Aucune bonne réponse chronométrée pour l'instant. Activez le chronomètre dans les réglages pour enregistrer vos temps ici.", "Correct answers": "Bonnes réponses", "Average time": "Temps moyen", "Fastest": "Plus rapide", "Total time": "Temps total", "Total, all solves": "Total, toutes les réponses", "Best streak": "Meilleure série", "Answer time per correct answer": "Temps par bonne réponse", "Answer time per timed solve": "Temps par réponse chronométrée", "Show all timed solves, wrong ones too": "Afficher toutes les réponses chronométrées, même fausses", "Main line: average of the last 10 correct answers. Blue line: average of the last 10 solves, wrong ones included. Red dots are wrong answers. Zoom only changes the horizontal scale. Times above {0}s sit at the top.": "Ligne principale : moyenne des 10 dernières bonnes réponses. Ligne bleue : moyenne des 10 dernières réponses, fausses comprises. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale. Les temps au-dessus de {0}s sont en haut.", "Correct timed answers only. The line is the average of the last 10. Zoom only changes the horizontal scale. Times above {0}s sit at the top.": "Bonnes réponses chronométrées uniquement. La ligne est la moyenne des 10 dernières. Le zoom ne change que l'échelle horizontale. Les temps au-dessus de {0}s sont en haut.", "older": "ancien", "latest": "récent", "All timed solves": "Toutes les réponses chronométrées", "Average (of 10)": "Moyenne (sur 10)", "Status": "Statut", "Correct": "Correct", "Failed": "Raté", "<b>Century anchor.</b> The century is {0}. Anchor = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.": "<b>Jour d'ancrage du siècle.</b> Le siècle est {0}. Ancrage = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.", "<b>Last two digits.</b> {0}{1}.": "<b>Deux derniers chiffres.</b> {0}{1}.", " (from {0})": " (de {0})", "<b>Odd + 11.</b> ": "<b>Impair + 11.</b> ", "{0} is odd, so add 11: {0} + 11 = {1}": "{0} est impair, on ajoute 11 : {0} + 11 = {1}", "{0} is even, so it stays {0}": "{0} est pair, il reste {0}", "<b>Halve it.</b> ": "<b>Divisez par 2.</b> ", "<b>Odd + 11 again.</b> ": "<b>Impair + 11 encore.</b> ", "<b>Mod 7 and flip.</b> ": "<b>Modulo 7, puis 7 moins le reste.</b> ", "{0} mod 7 = {1}, then 7 − {1} = {2}": "{0} mod 7 = {1}, puis 7 − {1} = {2}", " (which is 0 mod 7)": " (soit 0 mod 7)", ". The shift is {0}.": ". Le décalage est {0}.", "<b>Doomsday of {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.": "<b>Doomsday de {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.", "<b>Doomsday date in {0}.</b> It is the {1}{2}.": "<b>Date Doomsday en {0}.</b> C'est le {1}{2}.", "{0} is a leap year": "{0} est bissextile", "{0} is not a leap year": "{0} n'est pas bissextile", "{0} {1} is a {2} in {3}.": "Le {1} {0} {3} est un {2}.", "<b>Distance to the {0}.</b> {1} − {2} = {3}{4}.": "<b>Écart jusqu'au {0}.</b> {1} − {2} = {3}{4}.", ", and {0} mod 7 = {1}": ", et {0} mod 7 = {1}", "<b>Count from the doomsday.</b> {0} + {1} = {2}{3}.": "<b>Comptez depuis le Doomsday.</b> {0} + {1} = {2}{3}.", "Answer: {0} = {1}": "Réponse : {0} = {1}"};
+  Object.assign(FR,{"Months":"Mois","Months: {0} selected":"Mois : {0} sélectionné(s)","Months to train":"Mois à travailler","Check all":"Tout cocher","Uncheck all":"Tout décocher","Done":"Terminé","leap years only":"années bissextiles uniquement","Select at least one month.":"Sélectionnez au moins un mois.","There are no leap years in this year range.":"Il n'y a aucune année bissextile dans cette plage d'années."});
+  function t(s){var r=(lang==="fr"&&FR.hasOwnProperty(s))?FR[s]:s;for(var i=1;i<arguments.length;i++)r=r.split("{"+(i-1)+"}").join(arguments[i]);return r}
+  function setLangVars(){lang=cfg.lang==="fr"?"fr":"en";DAYS=DAY_L[lang];MONTHS=MON_L[lang]}
+  function tr(root){
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;
+    while((n=w.nextNode())){
+      if(n.parentNode&&(n.parentNode.tagName==="SCRIPT"||n.parentNode.tagName==="STYLE"))continue;
+      if(n._en===undefined){var m=n.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)$/);n._en=(m&&m[2]&&FR.hasOwnProperty(m[2]))?m[2]:null;if(n._en){n._pre=m[1];n._post=m[3]}}
+      if(n._en)n.nodeValue=n._pre+t(n._en)+n._post;
+    }
+  }
+  function ord(n){return lang==="fr"?(n===1?"1er":""+n):n+((n%100>=11&&n%100<=13)?"th":(["th","st","nd","rd"][n%10]||"th"))}
+  function refreshMain(){
+    if(!cur)return;
+    $("md").textContent=cur.d+" "+MONTHS[cur.m];
+    wheel.querySelectorAll(".n small").forEach(function(sm){sm.textContent=DAYS[+sm.parentNode.dataset.n].slice(0,3)});
+    if(locked)showResult(lastSecs);else mid.innerHTML=t("Day of the week?");
+  }
+  function applyLang(){
+    document.documentElement.lang=lang;tr(document.body);
+    $("langBtn").textContent=lang.toUpperCase();
+    updMonBtn();
+    $("bk").placeholder=t("Tap Export to get a code, or paste a code here and tap Import");
+    refreshMain();
+  }
+  function cfgPart(){return {months:cfg.months,from:cfg.from,to:cfg.to,names:cfg.names,timer:cfg.timer,allSolves:cfg.allSolves,lang:cfg.lang}}
+  function applyCfg(c){
+    var nm=cfg.names;
+    ["from","to","names","timer","allSolves","lang","months"].forEach(function(k){if(c&&c[k]!==undefined)cfg[k]=c[k]});
+    setLangVars();if(cfg.names!==nm)buildWheel();
+    $("timebox").style.display=cfg.timer?"":"none";applyLang();
+  }
+  var cfg={from:1800,to:2199,names:false,timer:false,allSolves:false,gOn:false,gOk:false,lang:"en",cfgAt:0,months:[0,1,2,3,4,5,6,7,8,9,10,11]};
+  var st={right:0,total:0,streak:0,log:[],epoch:0,dev:null,best:0};
+  var ME="";
+  try{ME=localStorage.getItem("dd_dev")||"";if(!ME){ME=Math.random().toString(36).slice(2,10);localStorage.setItem("dd_dev",ME)}}catch(e){}
+  if(!ME)ME=Math.random().toString(36).slice(2,10);
+  function sums(){var r=0,t=0;for(var k in st.dev){r+=st.dev[k].r;t+=st.dev[k].t}st.right=r;st.total=t}
+  function ensureDev(){
+    if(!st.dev||typeof st.dev!=="object"){st.dev={};st.dev[ME]={r:st.right,t:st.total}}
+    if(!st.dev[ME])st.dev[ME]={r:0,t:0};
+    sums();
+  }
+  var cur=null,t0=0,timer=null,locked=false;
+
+  function load(){
+    try{
+      var c=JSON.parse(localStorage.getItem("dd_cfg")||"null"); if(c) cfg=Object.assign(cfg,c);
+      var s=JSON.parse(localStorage.getItem("dd_st")||"null"); if(s) st=Object.assign(st,s); if(!Array.isArray(st.log)) st.log=[];
+      ensureDev();
+    }catch(e){}
+    setLangVars();
+  }
+  function save(){
+    try{localStorage.setItem("dd_cfg",JSON.stringify(cfg));localStorage.setItem("dd_st",JSON.stringify(st))}catch(e){}
+    gQueue();
+  }
+
+  var $=function(id){return document.getElementById(id)};
+  var wheel=$("wheel"),mid=$("mid");
+
+  function isLeap(y){return (y%4===0&&y%100!==0)||y%400===0}
+  function dim(y,m){return [31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31][m]}
+  function weekday(y,m,d){var dt=new Date(Date.UTC(2000,m,d));dt.setUTCFullYear(y);return dt.getUTCDay()}
+  var lyKey="",lyVal=[];
+  function leapList(a,b){
+    if(lyKey!==a+"-"+b){lyKey=a+"-"+b;lyVal=[];for(var y=a;y<=b;y++)if(isLeap(y))lyVal.push(y)}
+    return lyVal;
+  }
+  function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+
+  function buildWheel(){
+    wheel.querySelectorAll(".n").forEach(function(n){n.remove()});
+    for(var i=0;i<7;i++){
+      var a=(i/7)*2*Math.PI-Math.PI/2;
+      var b=document.createElement("button");
+      b.className="n";b.dataset.n=i;
+      b.style.left=(50+39*Math.cos(a))+"%";
+      b.style.top=(50+39*Math.sin(a))+"%";
+      b.innerHTML=i+(cfg.names?"<small>"+DAYS[i].slice(0,3)+"</small>":"");
+      b.addEventListener("click",function(){answer(+this.dataset.n)});
+      wheel.appendChild(b);
+    }
+  }
+
+  function updateStats(){
+    $("score").textContent=st.right+"/"+st.total;
+    $("streak").textContent=st.streak;
+  }
+
+  function next(){
+    var sel=(cfg.months&&cfg.months.length)?cfg.months:[0,1,2,3,4,5,6,7,8,9,10,11];
+    var k=sel[rnd(0,sel.length-1)],m=k%12,y;
+    var ly=k>=12?leapList(cfg.from,cfg.to):[];
+    y=ly.length?ly[rnd(0,ly.length-1)]:rnd(cfg.from,cfg.to);
+    var d=rnd(1,dim(y,m));
+    cur={y:y,m:m,d:d,w:weekday(y,m,d)};
+    $("md").textContent=d+" "+MONTHS[m];
+    $("yr").textContent=("000"+y).slice(-4);
+    wheel.querySelectorAll(".n").forEach(function(n){n.classList.remove("ok","bad")});
+    mid.innerHTML=t("Day of the week?");
+    $("nextBtn").style.visibility="hidden";$("whyBtn").style.display="none";
+    wheel.classList.remove("locked");locked=false;
+    t0=performance.now();clearInterval(timer);
+    $("timebox").style.display=cfg.timer?"":"none";
+    if(cfg.timer) timer=setInterval(function(){$("time").textContent=((performance.now()-t0)/1000).toFixed(1)+"s"},100);
+  }
+
+  function showResult(secs){
+    lastSecs=secs;
+    mid.innerHTML="<strong>"+cur.w+"</strong><span class=dn>"+DAYS[cur.w]+"</span>"+(cfg.timer?"<span class=tm>"+secs+"s</span>":"");
+  }
+
+  function answer(n){
+    if(locked||!cur)return;
+    locked=true;wheel.classList.add("locked");clearInterval(timer);
+    var secs=((performance.now()-t0)/1000).toFixed(1);
+    $("time").textContent=secs+"s";
+    var btns=wheel.querySelectorAll(".n");
+    st.total++;st.dev[ME].t++;
+    if(cfg.timer){
+      var el=(performance.now()-t0)/1000;
+      if(el<=300){
+        st.log.push([Math.floor(Date.now()/1000),Math.round(el*10),n===cur.w?1:0,cur.y,cur.m,cur.d]);
+        if(st.log.length>3000) st.log.splice(0,st.log.length-3000);
+      }
+    }
+    if(n===cur.w){
+      st.right++;st.dev[ME].r++;st.streak++;if(st.streak>(st.best||0))st.best=st.streak;
+      btns[n].classList.add("ok");
+      showResult(secs);
+      save();updateStats();
+    }else{
+      st.streak=0;
+      btns[n].classList.add("bad");btns[cur.w].classList.add("ok");
+      showResult(secs);
+      save();updateStats();
+    }
+    $("nextBtn").style.visibility="visible";
+    $("whyBtn").style.display="block";
+  }
+
+  // explanation (odd+11 method)
+  var DD=[[3,4],[28,29],[14,14],[4,4],[9,9],[6,6],[11,11],[8,8],[5,5],[10,10],[7,7],[12,12]];
+  function explain(){
+    var y=cur.y,m=cur.m,d=cur.d,leap=isLeap(y);
+    var c=Math.floor(y/100),yy=y%100,cm=c%4,anchor=(5*cm+2)%7;
+    var a=yy,t1;
+    if(a%2){t1=t("{0} is odd, so add 11: {0} + 11 = {1}",a,a+11);a+=11}else t1=t("{0} is even, so it stays {0}",a);
+    var b=a/2,t2=a+" ÷ 2 = "+b,t3;
+    if(b%2){t3=t("{0} is odd, so add 11: {0} + 11 = {1}",b,b+11);b+=11}else t3=t("{0} is even, so it stays {0}",b);
+    var rem=b%7,shift=(7-rem)%7;
+    var t4=t("{0} mod 7 = {1}, then 7 − {1} = {2}",b,rem,7-rem)+(rem===0?t(" (which is 0 mod 7)"):"");
+    var yd=(anchor+shift)%7,dm=DD[m][leap?1:0],diff=d-dm,off=((diff%7)+7)%7,res=(yd+off)%7,mName=MONTHS[m];
+    var dmNote=(m<2)?" ("+t(leap?"{0} is a leap year":"{0} is not a leap year",y)+")":"";
+    var steps=[
+      t("<b>Century anchor.</b> The century is {0}. Anchor = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.",c,cm,anchor,DAYS[anchor]),
+      t("<b>Last two digits.</b> {0}{1}.",yy,yy<10?t(" (from {0})",y):""),
+      t("<b>Odd + 11.</b> ")+"<span class=sub>"+t1+".</span>",
+      t("<b>Halve it.</b> ")+"<span class=sub>"+t2+".</span>",
+      t("<b>Odd + 11 again.</b> ")+"<span class=sub>"+t3+".</span>",
+      t("<b>Mod 7 and flip.</b> ")+"<span class=sub>"+t4+t(". The shift is {0}.",shift)+"</span>",
+      t("<b>Doomsday of {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.",y,anchor,shift,anchor+shift,(anchor+shift>6?" → "+yd:""),DAYS[yd]),
+      t("<b>Doomsday date in {0}.</b> It is the {1}{2}.",mName,ord(dm),dmNote)+"<span class=sub>"+t("{0} {1} is a {2} in {3}.",mName,dm,DAYS[yd],y)+"</span>",
+      t("<b>Distance to the {0}.</b> {1} − {2} = {3}{4}.",ord(d),d,dm,diff,(diff<0||diff>6)?t(", and {0} mod 7 = {1}",diff,off):""),
+      t("<b>Count from the doomsday.</b> {0} + {1} = {2}{3}.",yd,off,yd+off,(yd+off>6?" → "+res:""))
+    ];
+    $("exTitle").textContent=d+" "+mName+" "+y;
+    $("exSteps").innerHTML=steps.map(function(x){return "<li>"+x+"</li>"}).join("")
+      +"<li class=final style='list-style:none;margin-left:-22px'><b>"+t("Answer: {0} = {1}",res,DAYS[res])+"</b></li>";
+    $("explain").classList.add("open");
+  }
+  $("whyBtn").onclick=explain;
+  $("exClose").onclick=function(){$("explain").classList.remove("open")};
+
+  // Google Drive sync (browser only). Data lives in your Drive's hidden app folder.
+  var gTok=null,gExp=0,gBusy=false,gTimer=null,gWarned=false,gFail=false,gAuthing=false;
+  function gSaveCfg(){try{localStorage.setItem("dd_cfg",JSON.stringify(cfg))}catch(e){}}
+  var GCID="334978792775-rpm5elb6sjulgr0om1f36gl1gaj41v2k.apps.googleusercontent.com",GFILE="doomsday-trainer.json",GAPI="https://www.googleapis.com";
+  function gStatus(t){$("gmsg").textContent=t}
+  function gLoadLib(cb){
+    if(window.google&&google.accounts&&google.accounts.oauth2){cb();return}
+    var sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";
+    sc.onload=cb;sc.onerror=function(){gStatus(t("Could not load Google's sign-in script. Check your connection."))};
+    document.head.appendChild(sc);
+  }
+  function gAuth(prompt,then){
+    if(gAuthing)return;
+    gAuthing=true;
+    gLoadLib(function(){
+      var tc=google.accounts.oauth2.initTokenClient({
+        client_id:GCID,
+        scope:"https://www.googleapis.com/auth/drive.appdata",
+        callback:function(r){
+          gAuthing=false;
+          if(r.error){gStatus(t("Sign-in failed: {0}",r.error));return}
+          gTok=r.access_token;gExp=Date.now()+((+r.expires_in||3600)-60)*1000;gWarned=false;gFail=false;
+          try{localStorage.setItem("dd_gtok",JSON.stringify({t:gTok,x:gExp}))}catch(e){}
+          cfg.gOn=true;gSaveCfg();if(then)then();
+        },
+        error_callback:function(e){gAuthing=false;gStatus(t("Not signed in ({0}). Tap Sign in in Settings.",(e&&e.type)||"error"))}
+      });
+      tc.requestAccessToken({prompt:prompt});
+    });
+  }
+  function gCall(url,method,body,type){
+    var h={Authorization:"Bearer "+gTok};if(type)h["Content-Type"]=type;
+    return fetch(url,{method:method||"GET",headers:h,body:body}).then(function(r){
+      if(r.ok)return r;
+      return r.text().then(function(t){
+        var e=new Error("HTTP "+r.status);e.status=r.status;
+        e.disabled=/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(t);
+        throw e;
+      });
+    });
+  }
+  function gClean(l){
+    return (Array.isArray(l)?l:[]).filter(function(x){return Array.isArray(x)&&x.length>=3&&typeof x[0]==="number"&&typeof x[1]==="number"});
+  }
+  function gMerge(rm){
+    var le=st.epoch||0,re=+rm.e||0,rdev=(rm.dev&&typeof rm.dev==="object")?rm.dev:{};
+    if(re>le){
+      st={right:0,total:0,streak:0,log:gClean(rm.l),epoch:re,dev:rdev,best:+rm.b||0};
+      ensureDev();
+    }else if(re===le){
+      var seen={},add=[];
+      st.log.forEach(function(x){seen[x[0]+"_"+x[1]+"_"+x[2]]=1});
+      gClean(rm.l).forEach(function(x){var k=x[0]+"_"+x[1]+"_"+x[2];if(!seen[k]){seen[k]=1;add.push(x)}});
+      var out=st.log.concat(add);
+      out.sort(function(a,b){return a[0]-b[0]});
+      if(out.length>3000)out=out.slice(-3000);
+      st.log=out;st.best=Math.max(st.best||0,+rm.b||0);
+      for(var k in rdev){
+        if(k!==ME&&rdev[k]&&(+rdev[k].t||0)>((st.dev[k]||{}).t||0))st.dev[k]={r:+rdev[k].r||0,t:+rdev[k].t||0};
+      }
+      sums();
+    }
+  }
+  async function gSync(){
+    if(gBusy)return;
+    if(!gTok||Date.now()>gExp){gStatus(t("Google session expired. Tap Sign in in Settings to reconnect."));return}
+    gBusy=true;gStatus(t("Syncing..."));
+    try{
+      var q=encodeURIComponent("name='"+GFILE+"'");
+      var found=await (await gCall(GAPI+"/drive/v3/files?spaces=appDataFolder&fields=files(id)&q="+q)).json();
+      var id=found.files&&found.files[0]?found.files[0].id:null;
+      if(id){
+        var rm=await (await gCall(GAPI+"/drive/v3/files/"+id+"?alt=media")).json();
+        gMerge(rm);
+        if(rm.c&&(+rm.ca||0)>(cfg.cfgAt||0)){applyCfg(rm.c);cfg.cfgAt=+rm.ca;gSaveCfg()}
+      }
+      try{localStorage.setItem("dd_st",JSON.stringify(st))}catch(e){}
+      updateStats();
+      var data=JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,dev:st.dev,b:st.best||0,c:cfgPart(),ca:cfg.cfgAt||0});
+      if(id){
+        await gCall(GAPI+"/upload/drive/v3/files/"+id+"?uploadType=media","PATCH",data,"application/json");
+      }else{
+        var b="ddt"+Date.now();
+        var body="--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name:GFILE,parents:["appDataFolder"]})
+          +"\r\n--"+b+"\r\nContent-Type: application/json\r\n\r\n"+data+"\r\n--"+b+"--";
+        await gCall(GAPI+"/upload/drive/v3/files?uploadType=multipart","POST",body,"multipart/related; boundary="+b);
+      }
+      gStatus(t("Synced at {0}",new Date().toLocaleTimeString()));
+      cfg.gOk=true;gSaveCfg();
+    }catch(e){
+      gFail=true;gTok=null;cfg.gOk=false;gSaveCfg();try{localStorage.removeItem("dd_gtok")}catch(x){}
+      if(e.disabled)gStatus(t("The Google Drive API is not switched on in your Google Cloud project. Enable it under APIs & Services > Library > Google Drive API, wait a minute, then tap Sign in."));
+      else if(e.status===403)gStatus(t("Google refused access (403). Make sure the Drive API is enabled and that you tick the Drive permission box in Google's popup, then tap Sign in."));
+      else if(e.status===401)gStatus(t("Google session expired. Tap Sign in to reconnect."));
+      else gStatus(t("Sync failed ({0}). Tap Sign in to try again.",e.message));
+    }
+    gBusy=false;
+  }
+  function gQueue(){
+    if(!cfg.gOn||gBusy||gFail)return;
+    if(!gTok||Date.now()>gExp){
+      if(!gWarned){gWarned=true;gStatus(t("Google session expired. Reconnecting..."));gAuth("",gSync)}
+      return;
+    }
+    clearTimeout(gTimer);gTimer=setTimeout(gSync,1500);
+  }
+  setInterval(function(){
+    if(cfg.gOn&&!gBusy&&!gFail&&gTok&&Date.now()<gExp&&!document.hidden)gSync();
+  },120000);
+  $("gsign").onclick=function(){
+    if(location.protocol==="file:"){gStatus(t("Google sync needs the page to be opened from http://localhost or a web address, not directly as a file."));return}
+    gFail=false;gWarned=false;gAuth("",gSync);
+  };
+  $("gout").onclick=function(){
+    try{if(gTok&&window.google)google.accounts.oauth2.revoke(gTok,function(){})}catch(e){}
+    gTok=null;cfg.gOn=false;save();try{localStorage.removeItem("dd_gtok")}catch(x){}
+    gStatus(t("Signed out. Your data stays in your Drive and on this device."));
+  };
+
+  // settings
+  function openSettings(){
+    $("from").value=cfg.from;$("to").value=cfg.to;
+    $("names").checked=cfg.names;$("timer").checked=cfg.timer;
+    pend=(cfg.months||[]).slice();updMonBtn();
+    $("err").textContent=t("");$("settings").classList.add("open");
+  }
+  var pend=[];
+  function updMonBtn(){$("monBtn").textContent=t("Months: {0} selected",(settingsOpen()?pend:cfg.months||[]).length)}
+  function settingsOpen(){return $("settings").classList.contains("open")}
+  function renderMon(){
+    var h="";
+    for(var k=0;k<14;k++)h+="<label><input type='checkbox' data-k='"+k+"'"+(pend.indexOf(k)>=0?" checked":"")+"> "+MONTHS[k%12]+(k>=12?" ("+t("leap years only")+")":"")+"</label>";
+    $("monList").innerHTML=h;
+    $("monAll").textContent=t(pend.length===14?"Uncheck all":"Check all");
+    $("monDone").disabled=!pend.length;
+    $("monErr").textContent=pend.length?"":t("Select at least one month.");
+  }
+  $("monBtn").onclick=function(){renderMon();$("monPop").classList.add("open")};
+  $("monList").onchange=function(){
+    pend=[].map.call($("monList").querySelectorAll("input:checked"),function(i){return +i.getAttribute("data-k")});
+    renderMon();
+  };
+  $("monAll").onclick=function(){pend=pend.length===14?[]:[0,1,2,3,4,5,6,7,8,9,10,11,12,13];renderMon()};
+  $("monDone").onclick=function(){$("monPop").classList.remove("open");updMonBtn()};
+  $("gear").onclick=openSettings;
+  document.querySelectorAll(".presets button").forEach(function(b){
+    b.onclick=function(){var r=b.dataset.r.split(",");$("from").value=r[0];$("to").value=r[1]};
+  });
+  $("save").onclick=function(){
+    var f=parseInt($("from").value,10),ty=parseInt($("to").value,10);
+    if(isNaN(f)||isNaN(ty)||f<1||ty>9999){$("err").textContent=t("Enter years between 1 and 9999.");return}
+    if(f>ty){$("err").textContent=t("The first year must not be later than the last year.");return}
+    if(!pend.length){$("err").textContent=t("Select at least one month.");return}
+    if(pend.every(function(k){return k>=12})&&!leapList(f,ty).length){$("err").textContent=t("There are no leap years in this year range.");return}
+    cfg.months=pend.slice();
+    cfg.from=f;cfg.to=ty;cfg.cfgAt=Date.now();cfg.names=$("names").checked;cfg.timer=$("timer").checked;
+    save();buildWheel();$("settings").classList.remove("open");next();
+  };
+  
+  // confirmation dialog
+  var onYes=null;
+  function ask(msg,label,cb){$("cfMsg").textContent=msg;$("cfYes").textContent=label;onYes=cb;$("confirm").classList.add("open")}
+  $("cfNo").onclick=function(){onYes=null;$("confirm").classList.remove("open")};
+  $("cfYes").onclick=function(){var f=onYes;onYes=null;$("confirm").classList.remove("open");if(f)f()};
+  $("reset").onclick=function(){
+    ask(t("Reset your score, streak and timing log? This cannot be undone."),t("Reset"),function(){
+      st={right:0,total:0,streak:0,log:[],epoch:Math.floor(Date.now()/1000),dev:null,best:0};ensureDev();save();updateStats();
+    });
+  };
+
+  // export / import
+  function bkMsg(t){$("bkmsg").textContent=t}
+  $("exp").onclick=function(){
+    var ta=$("bk");
+    ta.value="DDT1:"+btoa(JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,b:st.best||0,c:cfgPart()}));
+    ta.focus();ta.select();
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    bkMsg(t(ok?"Code copied. Keep it somewhere safe, such as a note to yourself.":"Code ready. Select all and copy it."));
+  };
+  $("imp").onclick=function(){
+    var v=$("bk").value.replace(/\s+/g,""),d;
+    if(!v){bkMsg(t("Paste your backup code in the box first."));return}
+    try{
+      if(v.indexOf("DDT1:")!==0) throw 0;
+      d=JSON.parse(atob(v.slice(5)));
+      if(typeof d.r!=="number"||typeof d.t!=="number"||!Array.isArray(d.l)) throw 0;
+    }catch(e){bkMsg(t("That does not look like a valid backup code."));return}
+    var L=d.l.filter(function(x){return Array.isArray(x)&&x.length>=3&&typeof x[0]==="number"&&typeof x[1]==="number"});
+    ask(t("Replace the stats on this device with the imported ones ({0} answers, {1} timed)?",d.t,L.length),t("Import"),function(){
+      if(d.c){applyCfg(d.c);cfg.cfgAt=Date.now()}
+      st={right:d.r,total:d.t,streak:+d.s||0,log:L,epoch:Math.floor(Date.now()/1000),dev:null,best:+d.b||0};ensureDev();save();updateStats();bkMsg(t("Imported."));
+    });
+  };
+
+  // statistics page (fits the screen: the chart takes the remaining height, the day list scrolls on its own)
+  var chartData=null,statOk=null,zoom=null;
+  function fmt(v){return v.toFixed(1)+"s"}
+  function chartCenter(){var sc=$("sc");return sc&&sc.scrollWidth?(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth:null}
+  function drawChart(center){
+    var box=$("chart");if(!box||!chartData)return;
+    var R=cfg.allSolves?chartData:statOk,n=R.length,ts=R.map(function(e){return e[1]/10});
+    box.innerHTML="<div id='sc'></div>";
+    var viewW=$("sc").clientWidth||300,H=$("sc").clientHeight||190;
+    var pt=12,pb=22,pad=10,ih=H-pt-pb;
+    var sorted=ts.slice().sort(function(a,b){return a-b});
+    var p90=sorted[Math.min(n-1,Math.floor(n*0.9))];
+    var max=Math.max(10,Math.ceil(p90*1.25/5)*5);
+    var maxZ=Math.max(4,n*30/viewW);
+    if(zoom===null) zoom=Math.min(maxZ,Math.max(1,n/100));
+    zoom=Math.min(maxZ,Math.max(1,zoom));
+    var cw=Math.round(viewW*zoom),iw=cw-2*pad;
+    function X(i){return pad+(n===1?iw/2:i*iw/(n-1))}
+    function Y(v){return pt+ih-Math.min(v,max)/max*ih}
+    var ax="<svg id='yax' width='34' height='"+H+"' viewBox='0 0 34 "+H+"'>",g="<svg width='"+cw+"' height='"+H+"' viewBox='0 0 "+cw+" "+H+"' role='img' aria-label='Answer time chart'>";
+    for(var gv=0;gv<=max;gv++){
+      var five=(gv%5===0);
+      g+="<line x1='0' x2='"+cw+"' y1='"+Y(gv)+"' y2='"+Y(gv)+"' stroke-width='"+(five?1:0.4)+"' style='stroke:var(--line)"+(five?"":";opacity:.7")+"'/>";
+      if(gv%10===0) ax+="<text x='29' y='"+(Y(gv)+4)+"' text-anchor='end' font-size='11' style='fill:var(--soft)'>"+gv+"s</text>";
+    }
+    var base=[],allp=[],okT=[];
+    for(var i=0;i<n;i++){
+      var a=Math.max(0,i-9),m=0;for(var k=a;k<=i;k++)m+=ts[k];
+      allp.push(X(i).toFixed(1)+","+Y(m/(i-a+1)).toFixed(1));
+      if(R[i][2]){
+        okT.push(ts[i]);var last=okT.slice(-10),mb=0;last.forEach(function(x){mb+=x});
+        base.push(X(i).toFixed(1)+","+Y(mb/last.length).toFixed(1));
+      }
+    }
+    g+="<polyline points='"+base.join(" ")+"' fill='none' stroke-width='2' style='stroke:var(--ink)'/>";
+    if(cfg.allSolves) g+="<polyline points='"+allp.join(" ")+"' fill='none' stroke-width='2' style='stroke:var(--all)'/>";
+    for(i=0;i<n;i++){
+      g+="<circle cx='"+X(i).toFixed(1)+"' cy='"+Y(ts[i]).toFixed(1)+"' r='3' style='fill:"+(R[i][2]?"var(--ok)":"var(--bad)")+"'/>";
+    }
+    g+="<circle id='hv' r='7' fill='none' stroke-width='2' style='stroke:var(--ink);display:none'/>";
+    g+="<text x='"+pad+"' y='"+(H-7)+"' font-size='11' style='fill:var(--soft)'>"+t("older")+"</text>"
+      +"<text x='"+(cw-pad)+"' y='"+(H-7)+"' font-size='11' text-anchor='end' style='fill:var(--soft)'>"+t("latest")+"</text></svg>";
+    box.innerHTML=ax+"</svg><div id='sc'>"+g+"</div><div id='tip'></div>";
+    var sc=$("sc");
+    sc.scrollLeft=(center==null)?sc.scrollWidth:center*sc.scrollWidth-sc.clientWidth/2;
+    var tip=$("tip"),hv=$("hv");
+    function hideTip(){tip.style.display="none";hv.style.display="none"}
+    function tipFor(ev){
+      var rc=sc.querySelector("svg").getBoundingClientRect(),mx=ev.clientX-rc.left,my=ev.clientY-rc.top,bi=-1,bd=225;
+      for(var q=0;q<n;q++){var dx=X(q)-mx,dy=Y(ts[q])-my,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;bi=q}}
+      if(bi<0){hideTip();return}
+      var e=R[bi],ok=e[2],date="",day="";
+      if(e.length>=6){date=e[5]+" "+MONTHS[e[4]]+" "+e[3];day=DAYS[weekday(e[3],e[4],e[5])]}
+      var tm=(e[1]/10).toFixed(1)+"s";if(lang==="fr")tm=tm.replace(".",",");
+      tip.className=ok?"":"no";
+      tip.innerHTML=(date?"<div class='tl'>"+date+"</div>":"")+"<div class='tr'><i class='bd'>"+(ok?"✓":"✗")+"</i><span>"+(day?day+" · ":"")+"<b>"+tm+"</b></span></div>";
+      hv.setAttribute("cx",X(bi));hv.setAttribute("cy",Y(ts[bi]));hv.style.display="";
+      tip.style.display="block";
+      var bw=box.clientWidth,tw=tip.offsetWidth,th=tip.offsetHeight,cx=sc.offsetLeft+X(bi)-sc.scrollLeft,cy=Y(ts[bi]);
+      var lx=Math.max(4,Math.min(cx-tw/2,bw-tw-4)),ty=cy-th-12;if(ty<4)ty=cy+14;
+      tip.style.left=lx+"px";tip.style.top=ty+"px";
+    }
+    sc.onmousemove=tipFor;sc.onclick=tipFor;sc.onmouseleave=hideTip;
+    $("zin").disabled=zoom>=maxZ-0.01;
+    $("zout").disabled=zoom<=1.01;
+    $("chartTitle").textContent=t(cfg.allSolves?"Answer time per timed solve":"Answer time per correct answer");
+    $("chartNote").textContent=t(cfg.allSolves
+      ?"Main line: average of the last 10 correct answers. Blue line: average of the last 10 solves, wrong ones included. Red dots are wrong answers. Zoom only changes the horizontal scale. Times above {0}s sit at the top."
+      :"Correct timed answers only. The line is the average of the last 10. Zoom only changes the horizontal scale. Times above {0}s sit at the top.",max);
+  }
+  function setZoom(f){var c=chartCenter();zoom=(zoom||1)*f;drawChart(c)}
+  function fmtTotal(v){return v<60?v.toFixed(1)+"s":v<3600?(v/60).toFixed(1)+" min":(v/3600).toFixed(1)+" h"}
+  function updateTotal(){
+    var R=cfg.allSolves?chartData:statOk,sum=0;
+    R.forEach(function(e){sum+=e[1]/10});
+    $("totBig").textContent=fmtTotal(sum);
+    $("totMin").textContent=(sum/60).toFixed(1)+" min";
+    $("totLbl").textContent=t(cfg.allSolves?"Total, all solves":"Total time");
+  }
+  var rowsAll=[],sortKey="n",sortDir=-1;
+  function drawTable(){
+    var rows=rowsAll.slice();
+    rows.sort(function(x,y){
+      var a=x[sortKey],b=y[sortKey];
+      if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;
+      return (a-b)*sortDir||(x.n-y.n);
+    });
+    var cols=[["n","#"],["t","Time"],["a","Average (of 10)"],["s","Status"]];
+    var h="<table class='tt'><thead><tr>"+cols.map(function(c){
+      return "<th data-k='"+c[0]+"'>"+t(c[1])+(sortKey===c[0]?(sortDir>0?" ▲":" ▼"):"")+"</th>";
+    }).join("")+"</tr></thead><tbody>";
+    rows.forEach(function(x){
+      h+="<tr><td>"+x.n+"</td><td>"+x.t.toFixed(1)+"</td><td>"+(x.a==null?"–":x.a.toFixed(1))+"</td><td class='"+(x.s?"ok":"no")+"'>"+t(x.s?"Correct":"Failed")+"</td></tr>";
+    });
+    $("tbl").innerHTML=h+"</tbody></table>";
+  }
+  function buildRows(){
+    var src=cfg.allSolves?st.log:st.log.filter(function(e){return e[2]});
+    rowsAll=src.map(function(e,i){
+      var a=null;if(i>=9){var m=0;for(var k=i-9;k<=i;k++)m+=src[k][1]/10;a=m/10}
+      return {n:i+1,t:e[1]/10,a:a,s:e[2]};
+    });
+  }
+  function renderStats(){
+    var L=st.log.filter(function(e){return e[2]}),box=$("stBody");chartData=null;
+    if(!L.length){box.innerHTML="<p class='empty'>"+t("No correct timed answers yet. Turn on the timer in Settings and your answer times will be logged here.")+"</p>";return}
+    var n=L.length,sum=0,best=1e9;
+    L.forEach(function(e){var v=e[1]/10;sum+=v;if(v<best)best=v});
+    var h="<div class='cards'>"
+      +"<div class='card'><b>"+n+"</b><span>"+t("Correct answers")+"</span></div>"
+      +"<div class='card'><b>"+fmt(sum/n)+"</b><span>"+t("Average time")+"</span></div>"
+      +"<div class='card'><b>"+fmt(best)+"</b><span>"+t("Fastest")+"</span></div>"
+      +"<div class='card'><b id='totBig'></b><span class='sub' id='totMin'></span><span id='totLbl'></span></div>"
+      +"<div class='card'><b>"+(st.best||0)+"</b><span>"+t("Best streak")+"</span></div></div>";
+    chartData=st.log.slice();statOk=L;
+    function mag(plus){return "<svg viewBox='0 0 24 24' width='24' height='24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><circle cx='10' cy='10' r='6.5'/><path d='M15 15l6 6M7 10h6'/>"+(plus?"<path d='M10 7v6'/>":"")+"</svg>"}
+    h+="<div class='charthead'><h3 id='chartTitle'></h3><div class='zb'><button id='zin' aria-label='Zoom in'>"+mag(true)+"</button><button id='zout' aria-label='Zoom out'>"+mag(false)+"</button></div></div><label class='chk allrow'><input type='checkbox' id='allSolves'> "+t("Show all timed solves, wrong ones too")+"</label><div id='chart'></div><p class='note' id='chartNote'></p>";
+    h+="<h3>"+t("All timed solves")+"</h3><div class='days' id='tbl'></div>";
+    box.innerHTML=h;
+    buildRows();
+    drawTable();
+    $("tbl").onclick=function(ev){
+      var th=ev.target.closest&&ev.target.closest("th");if(!th)return;
+      var k=th.getAttribute("data-k");
+      if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=1}
+      drawTable();
+    };
+    updateTotal();
+    zoom=null;
+    $("allSolves").checked=!!cfg.allSolves;
+    $("allSolves").onchange=function(){cfg.allSolves=this.checked;cfg.cfgAt=Date.now();save();zoom=null;updateTotal();buildRows();drawTable();drawChart()};
+    $("zin").onclick=function(){setZoom(1.5)};
+    $("zout").onclick=function(){setZoom(1/1.5)};
+    drawChart();
+  }
+  $("langBtn").onclick=function(){cfg.lang=lang==="en"?"fr":"en";cfg.cfgAt=Date.now();save();setLangVars();applyLang()};
+  $("statBtn").onclick=function(){$("stats").classList.add("open");renderStats()};
+  $("stClose").onclick=function(){$("stats").classList.remove("open")};
+  window.addEventListener("resize",function(){if($("stats").classList.contains("open")&&chartData)drawChart(chartCenter())});
+
+  $("nextBtn").onclick=next;
+  document.addEventListener("keydown",function(e){
+    if(["settings","explain","stats","confirm"].some(function(i){return $(i).classList.contains("open")}))return;
+    if(e.key==="Enter"&&locked){next();return}
+    if(e.key>="0"&&e.key<="6")answer(+e.key);
+  });
+
+  load();buildWheel();updateStats();next();applyLang();
+  try{var sv=JSON.parse(localStorage.getItem("dd_gtok")||"null");if(sv&&sv.x>Date.now()){gTok=sv.t;gExp=sv.x}}catch(e){}
+  if(cfg.gOn&&gTok&&location.protocol!=="file:")gSync();
+})();
+</script>
+</body>
+</html>
