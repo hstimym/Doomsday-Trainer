@@ -119,6 +119,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
 .tt th{position:sticky;top:0;background:var(--bg);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:normal;vertical-align:bottom}
 .tt td{padding:5px 8px;border-bottom:1px solid var(--line)}
 .tt tbody tr{cursor:pointer}
+.tt td.pb{color:#bb4c1b;font-weight:700}
 .rp{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:baseline}
 .rl{color:var(--soft);font-size:14px}
 .rv{font-size:19px;font-weight:700}
@@ -710,7 +711,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
       return "<th data-k='"+c[0]+"'>"+t(c[1])+(sortKey===c[0]?(sortDir>0?" ▲":" ▼"):"")+"</th>";
     }).join("")+"</tr></thead><tbody>";
     rows.forEach(function(x){
-      h+="<tr data-r='"+x.id+"'><td>"+x.n+"</td><td>"+x.t.toFixed(1)+"</td><td>"+(x.a==null?"–":x.a.toFixed(1))+"</td><td>"+(x.a25==null?"–":x.a25.toFixed(1))+"</td><td class='"+(x.s?"ok":"no")+"'>"+t(x.s?"Correct":"Failed")+"</td></tr>";
+      h+="<tr data-r='"+x.id+"'><td>"+x.n+"</td><td"+(x.pbT?" class='pb'":"")+">"+x.t.toFixed(1)+"</td><td"+(x.pbA?" class='pb'":"")+">"+(x.a==null?"–":x.a.toFixed(1))+"</td><td"+(x.pbA25?" class='pb'":"")+">"+(x.a25==null?"–":x.a25.toFixed(1))+"</td><td class='"+(x.s?"ok":"no")+"'>"+t(x.s?"Correct":"Failed")+"</td></tr>";
     });
     $("tbl").innerHTML=h+"</tbody></table>";
   }
@@ -720,6 +721,12 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
       var a=null;if(i>=9){var m=0;for(var k=i-9;k<=i;k++)m+=src[k][1]/10;a=m/10}
       var a25=null;if(i>=24){var m2=0;for(var k2=i-24;k2<=i;k2++)m2+=src[k2][1]/10;a25=m2/25}
       return {id:i,e:e,n:i+1,t:e[1]/10,a:a,a25:a25,s:e[2]};
+    });
+    var bt=1e9,ba=1e9,b25=1e9;
+    rowsAll.forEach(function(x){
+      if(x.s&&x.t<bt){bt=x.t;x.pbT=true}
+      if(x.a!=null&&x.a<ba){ba=x.a;x.pbA=true}
+      if(x.a25!=null&&x.a25<b25){b25=x.a25;x.pbA25=true}
     });
   }
   var rowSel=null;
