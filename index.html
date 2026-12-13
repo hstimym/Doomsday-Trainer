@@ -356,7 +356,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     var secs=((performance.now()-t0)/1000).toFixed(1);
     $("time").textContent=secs+"s";
     var btns=wheel.querySelectorAll(".n");
-    st.total++;st.dev[ME].t++;
+    if(!cfg.training){st.total++;st.dev[ME].t++}
     if(cfg.timer&&!cfg.training){
       var el=(performance.now()-t0)/1000;
       if(el<=300){
@@ -365,12 +365,12 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
       }
     }
     if(n===cur.w){
-      st.right++;st.dev[ME].r++;st.streak++;if(st.streak>(st.best||0))st.best=st.streak;
+      if(!cfg.training){st.right++;st.dev[ME].r++;st.streak++;if(st.streak>(st.best||0))st.best=st.streak}
       btns[n].classList.add("ok");
       showResult(secs);
       save();updateStats();
     }else{
-      st.streak=0;
+      if(!cfg.training)st.streak=0;
       btns[n].classList.add("bad");btns[cur.w].classList.add("ok");
       showResult(secs);
       save();updateStats();
