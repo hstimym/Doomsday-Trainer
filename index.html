@@ -273,7 +273,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   var ME="";
   try{ME=localStorage.getItem("dd_dev")||"";if(!ME){ME=Math.random().toString(36).slice(2,10);localStorage.setItem("dd_dev",ME)}}catch(e){}
   if(!ME)ME=Math.random().toString(36).slice(2,10);
-  function sums(){var r=0,t=0;for(var k in st.dev){r+=st.dev[k].r;t+=st.dev[k].t}st.right=r;st.total=t}
+  function sums(){var r=0,t=0;for(var k in st.dev){var v=st.dev[k];r+=v.r-(v.dr||0);t+=v.t-(v.dt||0)}st.right=Math.max(0,r);st.total=Math.max(0,t)}
   function ensureDev(){
     if(!st.dev||typeof st.dev!=="object"){st.dev={};st.dev[ME]={r:st.right,t:st.total}}
     if(!st.dev[ME])st.dev[ME]={r:0,t:0};
@@ -473,7 +473,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
       st.del=Object.keys(dk).slice(-3000);
       st.log=st.log.filter(function(x){return !dk[x[0]+"_"+x[1]+"_"+x[2]]});
       for(var k in rdev){
-        if(k!==ME&&rdev[k]&&(+rdev[k].t||0)>((st.dev[k]||{}).t||0))st.dev[k]={r:+rdev[k].r||0,t:+rdev[k].t||0};
+        if(k!==ME&&rdev[k]&&((+rdev[k].t||0)+(+rdev[k].dt||0))>(((st.dev[k]||{}).t||0)+((st.dev[k]||{}).dt||0)))st.dev[k]={r:+rdev[k].r||0,t:+rdev[k].t||0,dr:+rdev[k].dr||0,dt:+rdev[k].dt||0};
       }
       sums();
     }
@@ -728,7 +728,11 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     ask(t("Delete this time? This cannot be undone."),t("Delete"),function(){
       var e=rowSel,key=e[0]+"_"+e[1]+"_"+e[2],i=-1;
       for(var q=0;q<st.log.length;q++){var y=st.log[q];if(y[0]+"_"+y[1]+"_"+y[2]===key){i=q;break}}
-      if(i>=0){st.log.splice(i,1);st.del=(st.del||[]).concat(key).slice(-3000)}
+      if(i>=0){
+        st.log.splice(i,1);st.del=(st.del||[]).concat(key).slice(-3000);
+        var me=st.dev[ME];me.dt=(me.dt||0)+1;if(e[2])me.dr=(me.dr||0)+1;
+        sums();updateStats();
+      }
       save();$("rowPop").classList.remove("open");renderStats();
     });
   };
