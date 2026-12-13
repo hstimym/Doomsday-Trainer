@@ -133,17 +133,27 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
 #confirm .btns{display:flex;gap:10px}
 #confirm .btns button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
 #confirm #cfYes{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
-#monPop,#rowPop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
-#monPop.open,#rowPop.open{display:flex}
-#monPop .box,#rowPop .box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:380px;width:100%;max-height:92vh;display:flex;flex-direction:column;gap:12px}
+#monPop,#rowPop,#trPop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+#monPop.open,#rowPop.open,#trPop.open{display:flex}
+#monPop .box,#rowPop .box,#trPop .box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:380px;width:100%;max-height:92vh;display:flex;flex-direction:column;gap:12px}
 #monPop .mt{font-size:19px;font-weight:700}
 .mlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
 .mlist label{flex-direction:row;align-items:center;gap:10px;padding:7px 0;font-size:16px;color:var(--ink)}
 .mlist input{width:20px;height:20px;accent-color:var(--ink)}
+#trPop .mt{font-size:19px;font-weight:700}
+#trPop .box{overflow:auto}
+.trm{display:flex;flex-direction:column;gap:2px}
+.trm label{flex-direction:row;align-items:center;gap:10px;padding:6px 0;font-size:16px;color:var(--ink)}
+.trm input{width:20px;height:20px;accent-color:var(--ink)}
+#trDate{display:flex;flex-direction:column;gap:10px}
+#trErr{color:var(--bad);font-size:14px;min-height:18px}
+#trStop{color:var(--bad)}
+.nodays .n small{display:none}
+#mid .dn.f{font-size:clamp(10px,3.1vw,13px);white-space:nowrap;text-align:center;line-height:1.3}
 #monErr{color:var(--bad);font-size:14px;min-height:18px}
-#monPop .btns,#rowPop .btns{display:flex;gap:10px}
-#monPop .btns button,#rowPop .btns button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
-#monPop .btns .primary,#rowPop .btns .primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+#monPop .btns,#rowPop .btns,#trPop .btns{display:flex;gap:10px}
+#monPop .btns button,#rowPop .btns button,#trPop .btns button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
+#monPop .btns .primary,#rowPop .btns .primary,#trPop .btns .primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 #monPop .btns button:disabled{opacity:.4}
 #err{color:var(--bad);font-size:14px;min-height:18px}
 
@@ -160,6 +170,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   .n{font-size:calc(var(--w)*.12)}
   #mid strong{font-size:calc(var(--w)*.14)}
   #mid .dn{font-size:calc(var(--w)*.0625)}
+  #mid .dn.f{font-size:calc(var(--w)*.04)}
   #mid .tm{font-size:calc(var(--w)*.047)}
 }
 </style>
@@ -195,6 +206,21 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
 
 <div id="confirm"><div class="box"><div id="cfMsg"></div><div class="btns"><button id="cfNo">Cancel</button><button id="cfYes">OK</button></div></div></div>
 
+<div id="trPop"><div class="box">
+  <div class="mt">Training</div>
+  <div class="trm">
+    <label><input type="radio" name="trmode" value="date"> Dates</label>
+    <label><input type="radio" name="trmode" value="mod"> Mod 7</label>
+    <label><input type="radio" name="trmode" value="dist"> Distance + mod 7</label>
+  </div>
+  <div id="trDate">
+    <label>Specific year (empty = normal range)<input id="trYear" type="number" inputmode="numeric" min="1" max="9999"></label>
+    <div class="tools"><button id="monBtn"></button></div>
+  </div>
+  <div id="trErr"></div>
+  <div class="btns"><button id="trCancel">Cancel</button><button id="trStop">Stop training</button><button id="trStart" class="primary">Start training</button></div>
+</div></div>
+
 <div id="monPop"><div class="box">
   <div class="mt">Months to train</div>
   <div class="mlist" id="monList"></div>
@@ -219,7 +245,6 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     <button data-r="2000,2099">2000s</button>
     <button data-r="1583,2400">1583–2400</button>
   </div>
-  <div class="tools"><button id="monBtn"></button></div>
   <label class="chk"><input id="names" type="checkbox"> Show day names on the wheel</label>
   <label class="chk"><input id="timer" type="checkbox"> Show timer</label>
   <label>Backup (stats and timing log)
@@ -246,6 +271,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   Object.assign(FR,{"Months":"Mois","Months: {0} selected":"Mois : {0} sélectionné(s)","Months to train":"Mois à travailler","Check all":"Tout cocher","Uncheck all":"Tout décocher","Done":"Terminé","leap years only":"années bissextiles uniquement","Select at least one month.":"Sélectionnez au moins un mois.","There are no leap years in this year range.":"Il n'y a aucune année bissextile dans cette plage d'années."});
   Object.assign(FR,{"Date asked":"Date demandée","Delete":"Supprimer","Delete this time? This cannot be undone.":"Supprimer ce temps ? Cette action est irréversible."});
   Object.assign(FR,{"Training":"Entraînement"});
+  Object.assign(FR,{"Closest multiple: {0}":"Multiple le plus proche : {0}","Dates":"Dates","Mod 7":"Mod 7","Distance + mod 7":"Distance + mod 7","Specific year (empty = normal range)":"Année précise (vide = plage normale)","Start training":"Commencer l'entraînement","Stop training":"Arrêter l'entraînement","Result?":"Résultat ?","Enter a year between 1 and 9999.":"Entrez une année entre 1 et 9999.","That year is not a leap year.":"Cette année n'est pas bissextile."});
   function t(s){var r=(lang==="fr"&&FR.hasOwnProperty(s))?FR[s]:s;for(var i=1;i<arguments.length;i++)r=r.split("{"+(i-1)+"}").join(arguments[i]);return r}
   function setLangVars(){lang=cfg.lang==="fr"?"fr":"en";DAYS=DAY_L[lang];MONTHS=MON_L[lang]}
   function tr(root){
@@ -259,9 +285,9 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   function ord(n){return lang==="fr"?(n===1?"1er":""+n):n+((n%100>=11&&n%100<=13)?"th":(["th","st","nd","rd"][n%10]||"th"))}
   function refreshMain(){
     if(!cur)return;
-    $("md").textContent=cur.d+" "+MONTHS[cur.m];
+    if(cur.kind==="date")$("md").textContent=cur.d+" "+MONTHS[cur.m];
     wheel.querySelectorAll(".n small").forEach(function(sm){sm.textContent=DAYS[+sm.parentNode.dataset.n].slice(0,3)});
-    if(locked)showResult(lastSecs);else mid.innerHTML=t("Day of the week?");
+    if(locked)showResult(lastSecs);else mid.innerHTML=t(cur.kind==="date"?"Day of the week?":"Result?");
   }
   function applyLang(){
     document.documentElement.lang=lang;tr(document.body);
@@ -270,14 +296,14 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     $("bk").placeholder=t("Tap Export to get a code, or paste a code here and tap Import");
     refreshMain();
   }
-  function cfgPart(){return {months:cfg.months,from:cfg.from,to:cfg.to,names:cfg.names,timer:cfg.timer,allSolves:cfg.allSolves,lang:cfg.lang}}
+  function cfgPart(){return {from:cfg.from,to:cfg.to,names:cfg.names,timer:cfg.timer,allSolves:cfg.allSolves,lang:cfg.lang}}
   function applyCfg(c){
     var nm=cfg.names;
-    ["from","to","names","timer","allSolves","lang","months"].forEach(function(k){if(c&&c[k]!==undefined)cfg[k]=c[k]});
+    ["from","to","names","timer","allSolves","lang"].forEach(function(k){if(c&&c[k]!==undefined)cfg[k]=c[k]});
     setLangVars();if(cfg.names!==nm)buildWheel();
     $("timebox").style.display=cfg.timer?"":"none";applyLang();
   }
-  var cfg={from:1800,to:2199,names:false,timer:false,allSolves:false,gOn:false,gOk:false,lang:"en",cfgAt:0,months:[0,1,2,3,4,5,6,7,8,9,10,11]};
+  var cfg={from:1800,to:2199,names:false,timer:false,allSolves:false,gOn:false,gOk:false,lang:"en",cfgAt:0,train:{mode:"date",year:"",months:[0,1,2,3,4,5,6,7,8,9,10,11]}};
   var st={right:0,total:0,streak:0,log:[],epoch:0,dev:null,best:0,del:[]};
   var ME="";
   try{ME=localStorage.getItem("dd_dev")||"";if(!ME){ME=Math.random().toString(36).slice(2,10);localStorage.setItem("dd_dev",ME)}}catch(e){}
@@ -336,17 +362,28 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     $("streak").textContent=st.streak;
   }
 
-  function next(){
-    var sel=(cfg.months&&cfg.months.length)?cfg.months:[0,1,2,3,4,5,6,7,8,9,10,11];
-    var k=sel[rnd(0,sel.length-1)],m=k%12,y;
-    var ly=k>=12?leapList(cfg.from,cfg.to):[];
-    y=ly.length?ly[rnd(0,ly.length-1)]:rnd(cfg.from,cfg.to);
+  function sg(n){return n<0?"\u2212"+(-n):""+n}
+  function genQ(){
+    var tr=cfg.training?cfg.train:null,mode=tr?tr.mode:"date";
+    if(mode==="mod"){var a=rnd(8,66),r=a%7;return {kind:"mod",q:a+" mod 7",w:r,a:a,mult:Math.floor(a/7)*7}}
+    if(mode==="dist"){var x=rnd(1,31),z=rnd(1,31),df=x-z,r2=((df%7)+7)%7;return {kind:"dist",x:x,z:z,q:x+" \u2212 "+z+" mod 7",w:r2,f:sg(df)+" = "+sg(Math.floor(df/7))+" \u00d7 7 + "+r2,
+      e:x+" \u2212 "+z+" = "+sg(df)+" mod 7 = "+sg(df%7||0)+(df%7<0?" + 7 = "+r2:"")}}
+    var months=(tr&&tr.months&&tr.months.length)?tr.months:[0,1,2,3,4,5,6,7,8,9,10,11];
+    var fixed=(tr&&tr.year!==""&&tr.year!=null)?+tr.year:0;
+    var okK=months.filter(function(k){return k<12||(fixed?isLeap(fixed):leapList(cfg.from,cfg.to).length>0)});
+    if(!okK.length)okK=[0,1,2,3,4,5,6,7,8,9,10,11];
+    var k=okK[rnd(0,okK.length-1)],m=k%12,y;
+    if(fixed)y=fixed;else{var ly=k>=12?leapList(cfg.from,cfg.to):[];y=ly.length?ly[rnd(0,ly.length-1)]:rnd(cfg.from,cfg.to)}
     var d=rnd(1,dim(y,m));
-    cur={y:y,m:m,d:d,w:weekday(y,m,d)};
-    $("md").textContent=d+" "+MONTHS[m];
-    $("yr").textContent=("000"+y).slice(-4);
+    return {kind:"date",y:y,m:m,d:d,w:weekday(y,m,d)};
+  }
+  function next(){
+    cur=genQ();
+    if(cur.kind==="date"){$("md").textContent=cur.d+" "+MONTHS[cur.m];$("yr").textContent=("000"+cur.y).slice(-4)}
+    else{$("md").textContent=cur.q;$("yr").textContent=""}
+    wheel.classList.toggle("nodays",cur.kind!=="date");
     wheel.querySelectorAll(".n").forEach(function(n){n.classList.remove("ok","bad")});
-    mid.innerHTML=t("Day of the week?");
+    mid.innerHTML=t(cur.kind==="date"?"Day of the week?":"Result?");
     $("nextBtn").style.visibility="hidden";$("whyBtn").style.display="none";
     wheel.classList.remove("locked");locked=false;
     t0=performance.now();clearInterval(timer);
@@ -354,9 +391,17 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     if(cfg.timer) timer=setInterval(function(){$("time").textContent=((performance.now()-t0)/1000).toFixed(1)+"s"},100);
   }
 
+  function calcLines(){
+    var M="\u2212";
+    if(cur.kind==="mod")return [t("Closest multiple: {0}",cur.mult),cur.a+" "+M+" "+cur.mult+" = "+cur.w];
+    var D=cur.x-cur.z,L=[cur.x+" "+M+" "+cur.z+" = "+sg(D)],R=D;
+    if(Math.abs(D)>=7){R=D%7||0;L.push(sg(D)+" mod 7 = "+sg(R))}
+    if(R<0)L.push(sg(R)+" + 7 = "+cur.w);
+    return L;
+  }
   function showResult(secs){
     lastSecs=secs;
-    mid.innerHTML="<strong>"+cur.w+"</strong><span class=dn>"+DAYS[cur.w]+"</span>"+(cfg.timer?"<span class=tm>"+secs+"s</span>":"");
+    mid.innerHTML="<strong>"+cur.w+"</strong>"+(cur.kind==="date"?"<span class=dn>"+DAYS[cur.w]+"</span>":"<span class='dn f'>"+calcLines().map(function(l){return "<div>"+l+"</div>"}).join("")+"</span>")+(cfg.timer?"<span class=tm>"+secs+"s</span>":"");
   }
 
   function answer(n){
@@ -387,12 +432,17 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
       save();updateStats();
     }
     $("nextBtn").style.visibility="visible";
-    $("whyBtn").style.display="block";
+    if(cur.kind==="date")$("whyBtn").style.display="block";
   }
 
   // explanation (odd+11 method)
   var DD=[[3,4],[28,29],[14,14],[4,4],[9,9],[6,6],[11,11],[8,8],[5,5],[10,10],[7,7],[12,12]];
   function explain(){
+    if(cur.kind!=="date"){
+      $("exTitle").textContent=cur.q;
+      $("exSteps").innerHTML="<li class=final style='list-style:none;margin-left:-22px'><b>"+cur.e+"</b></li>";
+      $("explain").classList.add("open");return;
+    }
     var y=cur.y,m=cur.m,d=cur.d,leap=isLeap(y);
     var c=Math.floor(y/100),yy=y%100,cm=c%4,anchor=(5*cm+2)%7;
     var a=yy,t1;
@@ -549,11 +599,10 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   function openSettings(){
     $("from").value=cfg.from;$("to").value=cfg.to;
     $("names").checked=cfg.names;$("timer").checked=cfg.timer;
-    pend=(cfg.months||[]).slice();updMonBtn();
     $("err").textContent=t("");$("settings").classList.add("open");
   }
   var pend=[];
-  function updMonBtn(){$("monBtn").textContent=t("Months: {0} selected",(settingsOpen()?pend:cfg.months||[]).length)}
+  function updMonBtn(){$("monBtn").textContent=t("Months: {0} selected",pend.length)}
   function settingsOpen(){return $("settings").classList.contains("open")}
   function renderMon(){
     var h="";
@@ -578,9 +627,6 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     var f=parseInt($("from").value,10),ty=parseInt($("to").value,10);
     if(isNaN(f)||isNaN(ty)||f<1||ty>9999){$("err").textContent=t("Enter years between 1 and 9999.");return}
     if(f>ty){$("err").textContent=t("The first year must not be later than the last year.");return}
-    if(!pend.length){$("err").textContent=t("Select at least one month.");return}
-    if(pend.every(function(k){return k>=12})&&!leapList(f,ty).length){$("err").textContent=t("There are no leap years in this year range.");return}
-    cfg.months=pend.slice();
     cfg.from=f;cfg.to=ty;cfg.cfgAt=Date.now();cfg.names=$("names").checked;cfg.timer=$("timer").checked;
     save();buildWheel();$("settings").classList.remove("open");next();
   };
@@ -787,7 +833,31 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     drawChart();
   }
   function updTrain(){$("trainBtn").classList.toggle("on",!!cfg.training);$("trainBtn").setAttribute("aria-pressed",cfg.training?"true":"false")}
-  $("trainBtn").onclick=function(){cfg.training=!cfg.training;save();updTrain()};
+  function trShow(){$("trDate").style.display=document.querySelector("input[name=trmode]:checked").value==="date"?"":"none"}
+  [].forEach.call(document.querySelectorAll("input[name=trmode]"),function(i){i.onchange=trShow});
+  $("trainBtn").onclick=function(){
+    var tr=cfg.train||{};
+    [].forEach.call(document.querySelectorAll("input[name=trmode]"),function(i){i.checked=(i.value===(tr.mode||"date"))});
+    $("trYear").value=tr.year||"";pend=(tr.months||[0,1,2,3,4,5,6,7,8,9,10,11]).slice();updMonBtn();
+    trShow();$("trStop").style.display=cfg.training?"":"none";$("trErr").textContent="";
+    $("trPop").classList.add("open");
+  };
+  $("trCancel").onclick=function(){$("trPop").classList.remove("open")};
+  $("trStop").onclick=function(){cfg.training=false;save();updTrain();$("trPop").classList.remove("open");next()};
+  $("trStart").onclick=function(){
+    var mode=document.querySelector("input[name=trmode]:checked").value,yv="";
+    if(mode==="date"){
+      var raw=$("trYear").value.trim();
+      if(raw!==""){yv=parseInt(raw,10);if(isNaN(yv)||yv<1||yv>9999){$("trErr").textContent=t("Enter a year between 1 and 9999.");return}}
+      if(!pend.length){$("trErr").textContent=t("Select at least one month.");return}
+      if(pend.every(function(k){return k>=12})){
+        if(yv!==""&&!isLeap(yv)){$("trErr").textContent=t("That year is not a leap year.");return}
+        if(yv===""&&!leapList(cfg.from,cfg.to).length){$("trErr").textContent=t("There are no leap years in this year range.");return}
+      }
+    }
+    cfg.train={mode:mode,year:yv,months:pend.slice()};cfg.training=true;
+    save();updTrain();$("trPop").classList.remove("open");next();
+  };
   $("langBtn").onclick=function(){cfg.lang=lang==="en"?"fr":"en";cfg.cfgAt=Date.now();save();setLangVars();applyLang()};
   $("statBtn").onclick=function(){$("stats").classList.add("open");renderStats()};
   $("stClose").onclick=function(){$("stats").classList.remove("open")};
@@ -795,7 +865,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
 
   $("nextBtn").onclick=next;
   document.addEventListener("keydown",function(e){
-    if(["settings","explain","stats","confirm"].some(function(i){return $(i).classList.contains("open")}))return;
+    if(["settings","explain","stats","confirm","trPop"].some(function(i){return $(i).classList.contains("open")}))return;
     if(e.key==="Enter"&&locked){next();return}
     if(e.key>="0"&&e.key<="6")answer(+e.key);
   });
