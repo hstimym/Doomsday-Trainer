@@ -115,6 +115,11 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
 .tt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .tt th{position:sticky;top:0;background:var(--bg);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
 .tt td{padding:5px 8px;border-bottom:1px solid var(--line)}
+.tt tbody tr{cursor:pointer}
+.rp{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:baseline}
+.rl{color:var(--soft);font-size:14px}
+.rv{font-size:19px;font-weight:700}
+#rpDel{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff;font-weight:700}
 .tt .ok{color:var(--ok)}.tt .no{color:var(--bad)}
 .day{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .day span:last-child{color:var(--soft);text-align:right}
@@ -124,17 +129,17 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
 #confirm .btns{display:flex;gap:10px}
 #confirm .btns button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
 #confirm #cfYes{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
-#monPop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
-#monPop.open{display:flex}
-#monPop .box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:380px;width:100%;max-height:92vh;display:flex;flex-direction:column;gap:12px}
+#monPop,#rowPop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+#monPop.open,#rowPop.open{display:flex}
+#monPop .box,#rowPop .box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:380px;width:100%;max-height:92vh;display:flex;flex-direction:column;gap:12px}
 #monPop .mt{font-size:19px;font-weight:700}
 .mlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
 .mlist label{flex-direction:row;align-items:center;gap:10px;padding:7px 0;font-size:16px;color:var(--ink)}
 .mlist input{width:20px;height:20px;accent-color:var(--ink)}
 #monErr{color:var(--bad);font-size:14px;min-height:18px}
-#monPop .btns{display:flex;gap:10px}
-#monPop .btns button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
-#monPop .btns .primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+#monPop .btns,#rowPop .btns{display:flex;gap:10px}
+#monPop .btns button,#rowPop .btns button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
+#monPop .btns .primary,#rowPop .btns .primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 #monPop .btns button:disabled{opacity:.4}
 #err{color:var(--bad);font-size:14px;min-height:18px}
 
@@ -187,6 +192,11 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   <div class="btns"><button id="monAll"></button><button id="monDone" class="primary">Done</button></div>
 </div></div>
 
+<div id="rowPop"><div class="box">
+  <div class="rp" id="rpBody"></div>
+  <div class="btns"><button id="rpDel"></button><button id="rpClose" class="primary"></button></div>
+</div></div>
+
 <section id="settings">
   <h2>Settings</h2>
   <div class="row">
@@ -224,6 +234,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   var lang="en",DAYS=DAY_L.en,MONTHS=MON_L.en,lastSecs="0.0";
   var FR={"Streak": "Série", "Time": "Temps", "Stats": "Stats", "Settings": "Réglages", "Next": "Suivant", "Close": "Fermer", "Statistics": "Statistiques", "From year": "De l'année", "To year": "À l'année", "Show day names on the wheel": "Afficher les noms des jours sur la roue", "Show timer": "Afficher le chronomètre", "Backup (stats and timing log)": "Sauvegarde (stats, temps et réglages)", "Export stats": "Exporter les stats", "Import stats": "Importer les stats", "Google sync (saves to your own Google Drive, browser only)": "Synchro Google (dans votre propre Google Drive, navigateur uniquement)", "Sign in": "Se connecter", "Sign out": "Se déconnecter", "Reset score": "Réinitialiser le score", "Save and play": "Enregistrer et jouer", "Cancel": "Annuler", "Reset": "Réinitialiser", "Import": "Importer", "Day of the week?": "Jour de la semaine ?", "Enter years between 1 and 9999.": "Entrez des années entre 1 et 9999.", "The first year must not be later than the last year.": "La première année ne doit pas être après la dernière.", "Reset your score, streak and timing log? This cannot be undone.": "Réinitialiser votre score, votre série et l'historique des temps ? Cette action est irréversible.", "Replace the stats on this device with the imported ones ({0} answers, {1} timed)?": "Remplacer les stats de cet appareil par celles importées ({0} réponses, {1} chronométrées) ?", "Code copied. Keep it somewhere safe, such as a note to yourself.": "Code copié. Gardez-le en lieu sûr, par exemple dans une note.", "Code ready. Select all and copy it.": "Code prêt. Sélectionnez tout et copiez-le.", "Paste your backup code in the box first.": "Collez d'abord votre code de sauvegarde dans la zone.", "That does not look like a valid backup code.": "Ce code de sauvegarde n'est pas valide.", "Imported.": "Importé.", "Tap Export to get a code, or paste a code here and tap Import": "Appuyez sur Exporter pour obtenir un code, ou collez un code ici puis appuyez sur Importer", "Could not load Google's sign-in script. Check your connection.": "Impossible de charger le script de connexion Google. Vérifiez votre connexion.", "Sign-in failed: {0}": "Échec de la connexion : {0}", "Not signed in ({0}). Tap Sign in in Settings.": "Non connecté ({0}). Appuyez sur Se connecter dans les réglages.", "Syncing...": "Synchronisation...", "Synced at {0}": "Synchronisé à {0}", "Google session expired. Tap Sign in in Settings to reconnect.": "Session Google expirée. Appuyez sur Se connecter dans les réglages.", "Google session expired. Tap Sign in to reconnect.": "Session Google expirée. Appuyez sur Se connecter.", "Google session expired. Reconnecting...": "Session Google expirée. Reconnexion...", "The Google Drive API is not switched on in your Google Cloud project. Enable it under APIs & Services > Library > Google Drive API, wait a minute, then tap Sign in.": "L'API Google Drive n'est pas activée dans votre projet Google Cloud. Activez-la dans APIs & Services > Library > Google Drive API, attendez une minute, puis appuyez sur Se connecter.", "Google refused access (403). Make sure the Drive API is enabled and that you tick the Drive permission box in Google's popup, then tap Sign in.": "Google a refusé l'accès (403). Vérifiez que l'API Drive est activée et cochez la permission Drive dans la fenêtre Google, puis appuyez sur Se connecter.", "Sync failed ({0}). Tap Sign in to try again.": "Échec de la synchronisation ({0}). Appuyez sur Se connecter pour réessayer.", "Google sync needs the page to be opened from http://localhost or a web address, not directly as a file.": "La synchro Google nécessite d'ouvrir la page depuis http://localhost ou une adresse web, pas directement comme fichier.", "Signed out. Your data stays in your Drive and on this device.": "Déconnecté. Vos données restent dans votre Drive et sur cet appareil.", "No correct timed answers yet. Turn on the timer in Settings and your answer times will be logged here.": "Aucune bonne réponse chronométrée pour l'instant. Activez le chronomètre dans les réglages pour enregistrer vos temps ici.", "Correct answers": "Bonnes réponses", "Average time": "Temps moyen", "Fastest": "Plus rapide", "Total time": "Temps total", "Total, all solves": "Total, toutes les réponses", "Best streak": "Meilleure série", "Answer time per correct answer": "Temps par bonne réponse", "Answer time per timed solve": "Temps par réponse chronométrée", "Show all timed solves, wrong ones too": "Afficher toutes les réponses chronométrées, même fausses", "Main line: average of the last 10 correct answers. Blue line: average of the last 10 solves, wrong ones included. Red dots are wrong answers. Zoom only changes the horizontal scale. Times above {0}s sit at the top.": "Ligne principale : moyenne des 10 dernières bonnes réponses. Ligne bleue : moyenne des 10 dernières réponses, fausses comprises. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale. Les temps au-dessus de {0}s sont en haut.", "Correct timed answers only. The line is the average of the last 10. Zoom only changes the horizontal scale. Times above {0}s sit at the top.": "Bonnes réponses chronométrées uniquement. La ligne est la moyenne des 10 dernières. Le zoom ne change que l'échelle horizontale. Les temps au-dessus de {0}s sont en haut.", "older": "ancien", "latest": "récent", "All timed solves": "Toutes les réponses chronométrées", "Average (of 10)": "Moyenne (sur 10)", "Status": "Statut", "Correct": "Correct", "Failed": "Raté", "<b>Century anchor.</b> The century is {0}. Anchor = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.": "<b>Jour d'ancrage du siècle.</b> Le siècle est {0}. Ancrage = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.", "<b>Last two digits.</b> {0}{1}.": "<b>Deux derniers chiffres.</b> {0}{1}.", " (from {0})": " (de {0})", "<b>Odd + 11.</b> ": "<b>Impair + 11.</b> ", "{0} is odd, so add 11: {0} + 11 = {1}": "{0} est impair, on ajoute 11 : {0} + 11 = {1}", "{0} is even, so it stays {0}": "{0} est pair, il reste {0}", "<b>Halve it.</b> ": "<b>Divisez par 2.</b> ", "<b>Odd + 11 again.</b> ": "<b>Impair + 11 encore.</b> ", "<b>Mod 7 and flip.</b> ": "<b>Modulo 7, puis 7 moins le reste.</b> ", "{0} mod 7 = {1}, then 7 − {1} = {2}": "{0} mod 7 = {1}, puis 7 − {1} = {2}", " (which is 0 mod 7)": " (soit 0 mod 7)", ". The shift is {0}.": ". Le décalage est {0}.", "<b>Doomsday of {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.": "<b>Doomsday de {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.", "<b>Doomsday date in {0}.</b> It is the {1}{2}.": "<b>Date Doomsday en {0}.</b> C'est le {1}{2}.", "{0} is a leap year": "{0} est bissextile", "{0} is not a leap year": "{0} n'est pas bissextile", "{0} {1} is a {2} in {3}.": "Le {1} {0} {3} est un {2}.", "<b>Distance to the {0}.</b> {1} − {2} = {3}{4}.": "<b>Écart jusqu'au {0}.</b> {1} − {2} = {3}{4}.", ", and {0} mod 7 = {1}": ", et {0} mod 7 = {1}", "<b>Count from the doomsday.</b> {0} + {1} = {2}{3}.": "<b>Comptez depuis le Doomsday.</b> {0} + {1} = {2}{3}.", "Answer: {0} = {1}": "Réponse : {0} = {1}"};
   Object.assign(FR,{"Months":"Mois","Months: {0} selected":"Mois : {0} sélectionné(s)","Months to train":"Mois à travailler","Check all":"Tout cocher","Uncheck all":"Tout décocher","Done":"Terminé","leap years only":"années bissextiles uniquement","Select at least one month.":"Sélectionnez au moins un mois.","There are no leap years in this year range.":"Il n'y a aucune année bissextile dans cette plage d'années."});
+  Object.assign(FR,{"Date asked":"Date demandée","Delete":"Supprimer","Delete this time? This cannot be undone.":"Supprimer ce temps ? Cette action est irréversible."});
   function t(s){var r=(lang==="fr"&&FR.hasOwnProperty(s))?FR[s]:s;for(var i=1;i<arguments.length;i++)r=r.split("{"+(i-1)+"}").join(arguments[i]);return r}
   function setLangVars(){lang=cfg.lang==="fr"?"fr":"en";DAYS=DAY_L[lang];MONTHS=MON_L[lang]}
   function tr(root){
@@ -256,7 +267,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     $("timebox").style.display=cfg.timer?"":"none";applyLang();
   }
   var cfg={from:1800,to:2199,names:false,timer:false,allSolves:false,gOn:false,gOk:false,lang:"en",cfgAt:0,months:[0,1,2,3,4,5,6,7,8,9,10,11]};
-  var st={right:0,total:0,streak:0,log:[],epoch:0,dev:null,best:0};
+  var st={right:0,total:0,streak:0,log:[],epoch:0,dev:null,best:0,del:[]};
   var ME="";
   try{ME=localStorage.getItem("dd_dev")||"";if(!ME){ME=Math.random().toString(36).slice(2,10);localStorage.setItem("dd_dev",ME)}}catch(e){}
   if(!ME)ME=Math.random().toString(36).slice(2,10);
@@ -272,6 +283,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     try{
       var c=JSON.parse(localStorage.getItem("dd_cfg")||"null"); if(c) cfg=Object.assign(cfg,c);
       var s=JSON.parse(localStorage.getItem("dd_st")||"null"); if(s) st=Object.assign(st,s); if(!Array.isArray(st.log)) st.log=[];
+      if(!Array.isArray(st.del)) st.del=[];
       ensureDev();
     }catch(e){}
     setLangVars();
@@ -445,7 +457,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   function gMerge(rm){
     var le=st.epoch||0,re=+rm.e||0,rdev=(rm.dev&&typeof rm.dev==="object")?rm.dev:{};
     if(re>le){
-      st={right:0,total:0,streak:0,log:gClean(rm.l),epoch:re,dev:rdev,best:+rm.b||0};
+      st={right:0,total:0,streak:0,log:gClean(rm.l),epoch:re,dev:rdev,best:+rm.b||0,del:Array.isArray(rm.d)?rm.d:[]};
       ensureDev();
     }else if(re===le){
       var seen={},add=[];
@@ -455,6 +467,9 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
       out.sort(function(a,b){return a[0]-b[0]});
       if(out.length>3000)out=out.slice(-3000);
       st.log=out;st.best=Math.max(st.best||0,+rm.b||0);
+      var dk={};(st.del||[]).concat(Array.isArray(rm.d)?rm.d:[]).forEach(function(k){dk[k]=1});
+      st.del=Object.keys(dk).slice(-3000);
+      st.log=st.log.filter(function(x){return !dk[x[0]+"_"+x[1]+"_"+x[2]]});
       for(var k in rdev){
         if(k!==ME&&rdev[k]&&(+rdev[k].t||0)>((st.dev[k]||{}).t||0))st.dev[k]={r:+rdev[k].r||0,t:+rdev[k].t||0};
       }
@@ -476,7 +491,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
       }
       try{localStorage.setItem("dd_st",JSON.stringify(st))}catch(e){}
       updateStats();
-      var data=JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,dev:st.dev,b:st.best||0,c:cfgPart(),ca:cfg.cfgAt||0});
+      var data=JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,dev:st.dev,b:st.best||0,c:cfgPart(),ca:cfg.cfgAt||0,d:st.del||[]});
       if(id){
         await gCall(GAPI+"/upload/drive/v3/files/"+id+"?uploadType=media","PATCH",data,"application/json");
       }else{
@@ -564,7 +579,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   $("cfYes").onclick=function(){var f=onYes;onYes=null;$("confirm").classList.remove("open");if(f)f()};
   $("reset").onclick=function(){
     ask(t("Reset your score, streak and timing log? This cannot be undone."),t("Reset"),function(){
-      st={right:0,total:0,streak:0,log:[],epoch:Math.floor(Date.now()/1000),dev:null,best:0};ensureDev();save();updateStats();
+      st={right:0,total:0,streak:0,log:[],epoch:Math.floor(Date.now()/1000),dev:null,best:0,del:[]};ensureDev();save();updateStats();
     });
   };
 
@@ -588,7 +603,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     var L=d.l.filter(function(x){return Array.isArray(x)&&x.length>=3&&typeof x[0]==="number"&&typeof x[1]==="number"});
     ask(t("Replace the stats on this device with the imported ones ({0} answers, {1} timed)?",d.t,L.length),t("Import"),function(){
       if(d.c){applyCfg(d.c);cfg.cfgAt=Date.now()}
-      st={right:d.r,total:d.t,streak:+d.s||0,log:L,epoch:Math.floor(Date.now()/1000),dev:null,best:+d.b||0};ensureDev();save();updateStats();bkMsg(t("Imported."));
+      st={right:d.r,total:d.t,streak:+d.s||0,log:L,epoch:Math.floor(Date.now()/1000),dev:null,best:+d.b||0,del:[]};ensureDev();save();updateStats();bkMsg(t("Imported."));
     });
   };
 
@@ -684,7 +699,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
       return "<th data-k='"+c[0]+"'>"+t(c[1])+(sortKey===c[0]?(sortDir>0?" ▲":" ▼"):"")+"</th>";
     }).join("")+"</tr></thead><tbody>";
     rows.forEach(function(x){
-      h+="<tr><td>"+x.n+"</td><td>"+x.t.toFixed(1)+"</td><td>"+(x.a==null?"–":x.a.toFixed(1))+"</td><td class='"+(x.s?"ok":"no")+"'>"+t(x.s?"Correct":"Failed")+"</td></tr>";
+      h+="<tr data-r='"+x.id+"'><td>"+x.n+"</td><td>"+x.t.toFixed(1)+"</td><td>"+(x.a==null?"–":x.a.toFixed(1))+"</td><td class='"+(x.s?"ok":"no")+"'>"+t(x.s?"Correct":"Failed")+"</td></tr>";
     });
     $("tbl").innerHTML=h+"</tbody></table>";
   }
@@ -692,9 +707,29 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     var src=cfg.allSolves?st.log:st.log.filter(function(e){return e[2]});
     rowsAll=src.map(function(e,i){
       var a=null;if(i>=9){var m=0;for(var k=i-9;k<=i;k++)m+=src[k][1]/10;a=m/10}
-      return {n:i+1,t:e[1]/10,a:a,s:e[2]};
+      return {id:i,e:e,n:i+1,t:e[1]/10,a:a,s:e[2]};
     });
   }
+  var rowSel=null;
+  function openRow(id){
+    var x=rowsAll[id];if(!x)return;rowSel=x.e;
+    var e=x.e,dt=new Date(e[0]*1000),p=function(n){return (n<10?"0":"")+n};
+    var asked=e.length>=6?e[5]+" "+MONTHS[e[4]]+" "+e[3]:"–";
+    var tm=x.t.toFixed(1)+"s";if(lang==="fr")tm=tm.replace(".",",");
+    function row(l,v){return "<div class='rl'>"+t(l)+"</div><div class='rv'>"+v+"</div>"}
+    $("rpBody").innerHTML=row("Date",dt.getFullYear()+"-"+p(dt.getMonth()+1)+"-"+p(dt.getDate()))+row("#",x.n)+row("Date asked",asked)+row("Time",tm);
+    $("rpDel").textContent=t("Delete");$("rpClose").textContent=t("Close");
+    $("rowPop").classList.add("open");
+  }
+  $("rpClose").onclick=function(){$("rowPop").classList.remove("open")};
+  $("rpDel").onclick=function(){
+    ask(t("Delete this time? This cannot be undone."),t("Delete"),function(){
+      var e=rowSel,key=e[0]+"_"+e[1]+"_"+e[2],i=-1;
+      for(var q=0;q<st.log.length;q++){var y=st.log[q];if(y[0]+"_"+y[1]+"_"+y[2]===key){i=q;break}}
+      if(i>=0){st.log.splice(i,1);st.del=(st.del||[]).concat(key).slice(-3000)}
+      save();$("rowPop").classList.remove("open");renderStats();
+    });
+  };
   function renderStats(){
     var L=st.log.filter(function(e){return e[2]}),box=$("stBody");chartData=null;
     if(!L.length){box.innerHTML="<p class='empty'>"+t("No correct timed answers yet. Turn on the timer in Settings and your answer times will be logged here.")+"</p>";return}
@@ -714,6 +749,8 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     buildRows();
     drawTable();
     $("tbl").onclick=function(ev){
+      var tr=ev.target.closest&&ev.target.closest("tr[data-r]");
+      if(tr){openRow(+tr.getAttribute("data-r"));return}
       var th=ev.target.closest&&ev.target.closest("th");if(!th)return;
       var k=th.getAttribute("data-k");
       if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=1}
