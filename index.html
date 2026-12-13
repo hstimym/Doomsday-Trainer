@@ -719,7 +719,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     var asked=e.length>=6?e[5]+" "+MONTHS[e[4]]+" "+e[3]:"–";
     var tm=x.t.toFixed(1)+"s";if(lang==="fr")tm=tm.replace(".",",");
     function row(l,v){return "<div class='rl'>"+t(l)+"</div><div class='rv'>"+v+"</div>"}
-    $("rpBody").innerHTML=row("Date",dt.getFullYear()+"-"+p(dt.getMonth()+1)+"-"+p(dt.getDate()))+row("#",x.n)+row("Date asked",asked)+row("Time",tm);
+    $("rpBody").innerHTML=row("Date",dt.getFullYear()+"-"+p(dt.getMonth()+1)+"-"+p(dt.getDate())+" "+p(dt.getHours())+":"+p(dt.getMinutes())+":"+p(dt.getSeconds()))+row("#",x.n)+row("Date asked",asked)+row("Time",tm);
     $("rpDel").textContent=t("Delete");$("rpClose").textContent=t("Close");
     $("rowPop").classList.add("open");
   }
