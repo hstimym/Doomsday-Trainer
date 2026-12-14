@@ -325,6 +325,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   var ME="";
   try{ME=localStorage.getItem("dd_dev")||"";if(!ME){ME=Math.random().toString(36).slice(2,10);localStorage.setItem("dd_dev",ME)}}catch(e){}
   if(!ME)ME=Math.random().toString(36).slice(2,10);
+  function T(e){return e.length>=7?e[6]/100:e[1]/10}
   function sums(){var r=0;st.log.forEach(function(e){if(e[2])r++});st.right=r;st.total=st.log.length}
   function ensureDev(){
     if(!st.dev||typeof st.dev!=="object"){st.dev={};st.dev[ME]={r:st.right,t:st.total}}
@@ -433,7 +434,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     if(cfg.timer&&!cfg.training){
       var el=(performance.now()-t0)/1000;
       if(el<=300){
-        st.log.push([Math.floor(Date.now()/1000),Math.round(el*10),n===cur.w?1:0,cur.y,cur.m,cur.d]);
+        st.log.push([Math.floor(Date.now()/1000),Math.round(el*10),n===cur.w?1:0,cur.y,cur.m,cur.d,Math.round(el*100)]);
         if(st.log.length>10000) st.log.splice(0,st.log.length-10000);
         counted=true;
       }
@@ -687,11 +688,11 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
 
   // statistics page (fits the screen: the chart takes the remaining height, the day list scrolls on its own)
   var chartData=null,statOk=null,zoom=null,hOver=0;
-  function fmt(v){return v.toFixed(1)+"s"}
+  function fmt(v){return v.toFixed(2)+"s"}
   function chartCenter(){var sc=$("sc");return sc&&sc.scrollWidth?(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth:null}
   function drawChart(center){
     var box=$("chart");if(!box||!chartData)return;
-    var R=cfg.allSolves?chartData:statOk,n=R.length,ts=R.map(function(e){return e[1]/10});
+    var R=cfg.allSolves?chartData:statOk,n=R.length,ts=R.map(function(e){return T(e)});
     box.innerHTML="<div id='sc'></div>";
     var viewW=$("sc").clientWidth||300,H=hOver||$("sc").clientHeight||190;
     var pt=12,pb=22,pad=10,ih=H-pt-pb;
@@ -712,17 +713,19 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     var okIdx=[];for(var i=0;i<n;i++)if(R[i][2])okIdx.push(i);
     function avgLine(w,onlyOk){
       var pts=[],q,k,s0,m;
-      if(onlyOk){for(q=0;q<okIdx.length;q++){s0=Math.max(0,q-w+1);m=0;for(k=s0;k<=q;k++)m+=ts[okIdx[k]];pts.push(X(okIdx[q]).toFixed(1)+","+Y(m/(q-s0+1)).toFixed(1))}}
-      else{for(q=0;q<n;q++){s0=Math.max(0,q-w+1);m=0;for(k=s0;k<=q;k++)m+=ts[k];pts.push(X(q).toFixed(1)+","+Y(m/(q-s0+1)).toFixed(1))}}
+      if(onlyOk){for(q=w-1;q<okIdx.length;q++){s0=q-w+1;m=0;for(k=s0;k<=q;k++)m+=ts[okIdx[k]];pts.push(X(okIdx[q]).toFixed(1)+","+Y(m/(q-s0+1)).toFixed(1))}}
+      else{for(q=w-1;q<n;q++){s0=q-w+1;m=0;for(k=s0;k<=q;k++)m+=ts[k];pts.push(X(q).toFixed(1)+","+Y(m/(q-s0+1)).toFixed(1))}}
       return pts.join(" ");
     }
+    var lines="";
     [100,50,25,10].filter(function(w){return cfg.avgs.indexOf(w)>=0}).forEach(function(w){
-      g+="<polyline points='"+avgLine(w,true)+"' fill='none' stroke-width='2' style='stroke:"+AVC[w]+"'/>";
-      if(cfg.allSolves)g+="<polyline points='"+avgLine(w,false)+"' fill='none' stroke-width='2' stroke-dasharray='5 4' style='stroke:"+AVC[w]+"'/>";
+      var pa=avgLine(w,true);if(pa)lines+="<polyline points='"+pa+"' fill='none' stroke-width='2' style='stroke:"+AVC[w]+"'/>";
+      var pb=cfg.allSolves?avgLine(w,false):"";if(pb)lines+="<polyline points='"+pb+"' fill='none' stroke-width='2' stroke-dasharray='5 4' style='stroke:"+AVC[w]+"'/>";
     });
     for(i=0;i<n&&!cfg.hideDots;i++){
       g+="<circle cx='"+X(i).toFixed(1)+"' cy='"+Y(ts[i]).toFixed(1)+"' r='3' style='fill:"+(R[i][2]?"var(--ok)":"var(--bad)")+"'/>";
     }
+    g+=lines;
     g+="<circle id='hv' r='7' fill='none' stroke-width='2' style='stroke:var(--ink);display:none'/>";
     g+="<line id='vl' y1='0' y2='"+H+"' stroke-width='1' style='stroke:var(--soft);display:none'/>";
     g+="<text x='"+pad+"' y='"+(H-7)+"' font-size='11' style='fill:var(--soft)'>"+t("older")+"</text>"
@@ -735,14 +738,14 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     var tip=$("tip"),hv=$("hv");
     var vl=$("vl");
     function hideTip(){tip.style.display="none";hv.style.display="none";vl.style.display="none"}
-    function aoAt(w,i,onlyOk){var c=0,m=0;for(var q=i;q>=0&&c<w;q--){if(onlyOk&&!R[q][2])continue;m+=ts[q];c++}return c?m/c:null}
+    function aoAt(w,i,onlyOk){var c=0,m=0;for(var q=i;q>=0&&c<w;q--){if(onlyOk&&!R[q][2])continue;m+=ts[q];c++}return c>=w?m/c:null}
     function avgTip(mx,my){
       var ws=cfg.avgs.slice().sort(function(a,b){return a-b});
       if(!ws.length||mx<pad-4||mx>cw-pad+4){hideTip();return}
       var bi=0,bd=1e9;for(var q=0;q<n;q++){var dd=Math.abs(X(q)-mx);if(dd<bd){bd=dd;bi=q}}
       var e=R[bi],dt=new Date(e[0]*1000),p2=function(v){return (v<10?"0":"")+v};
       var h="<div class='tl'>#"+(bi+1)+" · "+dt.getFullYear()+"-"+p2(dt.getMonth()+1)+"-"+p2(dt.getDate())+" "+p2(dt.getHours())+":"+p2(dt.getMinutes())+"</div>";
-      function f1(v){var x=v==null?"–":v.toFixed(1)+"s";return lang==="fr"?x.replace(".",","):x}
+      function f1(v){var x=v==null?"–":v.toFixed(2)+"s";return lang==="fr"?x.replace(".",","):x}
       ws.forEach(function(w){
         h+="<div class='tr'><i class='sw' style='background:"+AVC[w]+"'></i><span>"+t("Average of {0}",w)+" <b>"+f1(aoAt(w,bi,true))+"</b>";
         if(cfg.allSolves)h+=" · <i class='sw d' style='border-top-color:"+AVC[w]+"'></i> <b>"+f1(aoAt(w,bi,false))+"</b>";
@@ -762,7 +765,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
       if(bi<0){hideTip();return}
       var e=R[bi],ok=e[2],date="",day="";
       if(e.length>=6){date=e[5]+" "+MONTHS[e[4]]+" "+e[3];day=DAYS[weekday(e[3],e[4],e[5])]}
-      var tm=(e[1]/10).toFixed(1)+"s";if(lang==="fr")tm=tm.replace(".",",");
+      var tm=(T(e)).toFixed(2)+"s";if(lang==="fr")tm=tm.replace(".",",");
       tip.className=ok?"":"no";
       tip.innerHTML=(date?"<div class='tl'>"+date+"</div>":"")+"<div class='tr'><i class='bd'>"+(ok?"✓":"✗")+"</i><span>"+(day?day+" · ":"")+"<b>"+tm+"</b></span></div>";
       hv.setAttribute("cx",X(bi));hv.setAttribute("cy",Y(ts[bi]));hv.style.display="";
@@ -783,12 +786,12 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     $("chartNote").textContent=t(cfg.allSolves?"Zoom only changes the horizontal scale.":"Correct timed answers only. Zoom only changes the horizontal scale.");
   }
   function setZoom(f){var c=chartCenter();zoom=(zoom||1)*f;drawChart(c)}
-  function fmtTotal(v){return v<60?v.toFixed(1)+"s":v<3600?(v/60).toFixed(1)+" min":(v/3600).toFixed(1)+" h"}
+  function fmtTotal(v){return v<60?v.toFixed(2)+"s":v<3600?(v/60).toFixed(2)+" min":(v/3600).toFixed(2)+" h"}
   function updateTotal(){
     var R=cfg.allSolves?chartData:statOk,sum=0;
-    R.forEach(function(e){sum+=e[1]/10});
+    R.forEach(function(e){sum+=T(e)});
     $("totBig").textContent=fmtTotal(sum);
-    $("totMin").textContent=(sum/60).toFixed(1)+" min";
+    $("totMin").textContent=(sum/60).toFixed(2)+" min";
     $("totLbl").textContent=t(cfg.allSolves?"Total, all solves":"Total time");
   }
   var rowsAll=[],sortKey="n",sortDir=-1;
@@ -804,16 +807,16 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
       return "<th data-k='"+c[0]+"'>"+t(c[1])+(sortKey===c[0]?(sortDir>0?" ▲":" ▼"):"")+"</th>";
     }).join("")+"</tr></thead><tbody>";
     rows.forEach(function(x){
-      h+="<tr data-r='"+x.id+"'><td>"+x.n+"</td><td"+(x.pbT?" class='pb'":"")+">"+x.t.toFixed(1)+"</td><td"+(x.pbA?" class='pb'":"")+">"+(x.a==null?"–":x.a.toFixed(1))+"</td><td"+(x.pbA25?" class='pb'":"")+">"+(x.a25==null?"–":x.a25.toFixed(1))+"</td><td class='"+(x.s?"ok":"no")+"'>"+t(x.s?"Correct":"Failed")+"</td></tr>";
+      h+="<tr data-r='"+x.id+"'><td>"+x.n+"</td><td"+(x.pbT?" class='pb'":"")+">"+x.t.toFixed(2)+"</td><td"+(x.pbA?" class='pb'":"")+">"+(x.a==null?"–":x.a.toFixed(2))+"</td><td"+(x.pbA25?" class='pb'":"")+">"+(x.a25==null?"–":x.a25.toFixed(2))+"</td><td class='"+(x.s?"ok":"no")+"'>"+t(x.s?"Correct":"Failed")+"</td></tr>";
     });
     $("tbl").innerHTML=h+"</tbody></table>";
   }
   function buildRows(){
     var src=cfg.allSolves?st.log:st.log.filter(function(e){return e[2]});
     rowsAll=src.map(function(e,i){
-      var a=null;if(i>=9){var m=0;for(var k=i-9;k<=i;k++)m+=src[k][1]/10;a=m/10}
-      var a25=null;if(i>=24){var m2=0;for(var k2=i-24;k2<=i;k2++)m2+=src[k2][1]/10;a25=m2/25}
-      return {id:i,e:e,n:i+1,t:e[1]/10,a:a,a25:a25,s:e[2]};
+      var a=null;if(i>=9){var m=0;for(var k=i-9;k<=i;k++)m+=T(src[k]);a=m/10}
+      var a25=null;if(i>=24){var m2=0;for(var k2=i-24;k2<=i;k2++)m2+=T(src[k2]);a25=m2/25}
+      return {id:i,e:e,n:i+1,t:T(e),a:a,a25:a25,s:e[2]};
     });
     var bt=1e9,ba=1e9,b25=1e9;
     rowsAll.forEach(function(x){
@@ -827,7 +830,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     var x=rowsAll[id];if(!x)return;rowSel=x.e;
     var e=x.e,dt=new Date(e[0]*1000),p=function(n){return (n<10?"0":"")+n};
     var asked=e.length>=6?e[5]+" "+MONTHS[e[4]]+" "+e[3]:"–";
-    var tm=x.t.toFixed(1)+"s";if(lang==="fr")tm=tm.replace(".",",");
+    var tm=x.t.toFixed(2)+"s";if(lang==="fr")tm=tm.replace(".",",");
     function row(l,v){return "<div class='rl'>"+t(l)+"</div><div class='rv'>"+v+"</div>"}
     $("rpBody").innerHTML=row("Date",dt.getFullYear()+"-"+p(dt.getMonth()+1)+"-"+p(dt.getDate())+" "+p(dt.getHours())+":"+p(dt.getMinutes())+":"+p(dt.getSeconds()))+row("#",x.n)+row("Date asked",asked)+row("Time",tm);
     $("rpDel").textContent=t("Delete");$("rpClose").textContent=t("Close");
@@ -865,7 +868,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     var L=st.log.filter(function(e){return e[2]}),box=$("stBody");chartData=null;
     if(!L.length){box.innerHTML="<p class='empty'>"+t("No correct timed answers yet. Turn on the timer in Settings and your answer times will be logged here.")+"</p>";return}
     var n=L.length,sum=0,best=1e9;
-    L.forEach(function(e){var v=e[1]/10;sum+=v;if(v<best)best=v});
+    L.forEach(function(e){var v=T(e);sum+=v;if(v<best)best=v});
     var h="<div class='cards'>"
       +"<div class='card'><b>"+n+"</b><span>"+t("Correct answers")+"</span></div>"
       +"<div class='card'><b>"+fmt(sum/n)+"</b><span>"+t("Average time")+"</span></div>"
