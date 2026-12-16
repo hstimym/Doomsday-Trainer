@@ -177,11 +177,6 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
 #monPop .btns button:disabled{opacity:.4}
 #err{color:var(--bad);font-size:14px;min-height:18px}
 
-/* date explainer: full screen, like the explanation of an answer */
-#dtPop{background:var(--bg);padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 16px);align-items:stretch;justify-content:stretch}
-#dtPop .box{max-width:none;width:100%;max-height:none;height:100%;border:none;border-radius:0;padding:0;background:transparent;overflow:hidden;gap:14px}
-#dtPop .mt{font-size:26px}
-#dtOut{flex:1;min-height:0;overflow:auto;font-size:17px}
 /* phones: stats on one line, buttons on the next, each line spread edge to edge like justified text */
 @media (max-width:699px){
   header{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:10px}
@@ -256,7 +251,6 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   <div class="mt">Find the day of a date</div>
   <div class="dtrow"><input id="dtD" type="number" inputmode="numeric" min="1" max="31"><select id="dtM"></select><input id="dtY" type="number" inputmode="numeric" min="1" max="9999"></div>
   <div id="dtErr"></div>
-  <ol id="dtOut" class="dts"></ol>
   <div class="btns"><button id="dtClose">Close</button><button id="dtGo" class="primary">Explain</button></div>
 </div></div>
 
@@ -483,6 +477,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   // explanation (odd+11 method)
   var DD=[[3,4],[28,29],[14,14],[4,4],[9,9],[6,6],[11,11],[8,8],[5,5],[10,10],[7,7],[12,12]];
   function explain(){
+    dtBack=false;
     if(cur.kind!=="date"){
       $("exTitle").textContent=cur.q;
       $("exSteps").innerHTML="<li class=final style='list-style:none;margin-left:-22px'><b>"+cur.e+"</b></li>";
@@ -521,16 +516,19 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   $("whyBtn").onclick=explain;
   $("calcBtn").onclick=function(){$("dtErr").textContent="";$("dtPop").classList.add("open")};
   $("dtClose").onclick=function(){$("dtPop").classList.remove("open")};
+  var dtBack=false;
   function dtGo(){
     var d=parseInt($("dtD").value,10),y=parseInt($("dtY").value,10),m=+$("dtM").value;
-    if(isNaN(d)||isNaN(y)){$("dtErr").textContent=t("Enter a day and a year.");$("dtOut").innerHTML="";return}
-    if(y<1||y>9999||d<1||d>dim(y,m)){$("dtErr").textContent=y<1||y>9999?t("Enter a year between 1 and 9999."):t("That date does not exist.");$("dtOut").innerHTML="";return}
-    $("dtErr").textContent="";$("dtOut").innerHTML=explainHtml(y,m,d);
-    $("dtOut").scrollIntoView&&$("dtOut").scrollIntoView({block:"nearest"});
+    if(isNaN(d)||isNaN(y)){$("dtErr").textContent=t("Enter a day and a year.");return}
+    if(y<1||y>9999||d<1||d>dim(y,m)){$("dtErr").textContent=y<1||y>9999?t("Enter a year between 1 and 9999."):t("That date does not exist.");return}
+    $("dtErr").textContent="";
+    $("exTitle").textContent=d+" "+MONTHS[m]+" "+y;
+    $("exSteps").innerHTML=explainHtml(y,m,d);
+    dtBack=true;$("dtPop").classList.remove("open");$("explain").classList.add("open");
   }
   $("dtGo").onclick=dtGo;
   [$("dtD"),$("dtY")].forEach(function(el){el.onkeydown=function(e){if(e.key==="Enter")dtGo()}});
-  $("exClose").onclick=function(){$("explain").classList.remove("open")};
+  $("exClose").onclick=function(){$("explain").classList.remove("open");if(dtBack){dtBack=false;$("dtPop").classList.add("open")}};
 
   // Google Drive sync (browser only). Data lives in your Drive's hidden app folder.
   var gTok=null,gExp=0,gBusy=false,gTimer=null,gWarned=false,gFail=false,gAuthing=false;
