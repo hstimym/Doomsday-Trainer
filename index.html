@@ -122,6 +122,19 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
 .dtrow{display:grid;grid-template-columns:72px 1fr 92px;gap:8px}
 .dtrow input,.dtrow select{width:100%;min-width:0;font:inherit;font-size:20px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 #dtErr{color:var(--bad);font-size:14px;min-height:18px}
+.calt{font-weight:700;margin:2px 0 6px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal b{font-size:11px;color:var(--soft);font-weight:400}
+.cal span{padding:5px 0;border-radius:8px;font-size:14px;border:2px solid transparent}
+.cal span.dw{color:#bb4c1b;font-weight:700;border-color:#bb4c1b}
+.cal span.dd{background:#bb4c1b;color:#fff;font-weight:700;border-color:#bb4c1b}
+.cal span.sel{outline:2px solid var(--ink);outline-offset:1px}
+.calkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--soft);margin-top:8px}
+.calkey span{display:inline-flex;align-items:center;gap:6px}
+.calkey i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid transparent}
+.calkey i.dd{background:#bb4c1b;border-color:#bb4c1b}
+.calkey i.dw{border-color:#bb4c1b}
+.calkey i.sel{outline:2px solid var(--ink);outline-offset:0;border-radius:4px}
 .dts{margin:0;padding-left:22px;font-size:16px;line-height:1.45}
 .dts li{margin-bottom:12px}
 .dts .sub{display:block;color:var(--soft);font-size:14px}
@@ -177,6 +190,25 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
 #monPop .btns button:disabled{opacity:.4}
 #err{color:var(--bad);font-size:14px;min-height:18px}
 
+/* date popup: all twelve months of the year */
+#dtPop .box{overflow:hidden;max-width:460px}
+#dtCal{flex:1 1 auto;min-height:140px;overflow:auto}
+.calhead{margin-bottom:4px}
+.cal12{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+.mon{padding:6px;border:1px solid transparent;border-radius:10px}
+.mon.cur{border-color:var(--ink);background:var(--card)}
+.mon .calt{font-size:14px;margin:0 0 4px}
+.mon .calt em{color:#bb4c1b;font-style:normal}
+.mon .cal{gap:1px}
+.mon .cal b{font-size:10px}
+.mon .cal span{padding:2px 0;font-size:11px;border-width:1px;border-radius:5px}
+.mon .cal span.sel{outline-width:2px;outline-offset:0}
+.calkey{margin-top:4px}
+@media (min-width:700px){
+  #dtPop .box{max-width:920px}
+  .cal12{grid-template-columns:repeat(4,1fr)}
+  .dtrow{max-width:460px}
+}
 /* phones: stats on one line, buttons on the next, each line spread edge to edge like justified text */
 @media (max-width:699px){
   header{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:10px}
@@ -250,6 +282,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
 <div id="dtPop"><div class="box">
   <div class="mt">Find the day of a date</div>
   <div class="dtrow"><input id="dtD" type="number" inputmode="numeric" min="1" max="31"><select id="dtM"></select><input id="dtY" type="number" inputmode="numeric" min="1" max="9999"></div>
+  <div id="dtCal"></div>
   <div id="dtErr"></div>
   <div class="btns"><button id="dtClose">Close</button><button id="dtGo" class="primary">Explain</button></div>
 </div></div>
@@ -301,7 +334,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   var MON_L={en:["January","February","March","April","May","June","July","August","September","October","November","December"],fr:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]};
   var lang="en",DAYS=DAY_L.en,MONTHS=MON_L.en,lastSecs="0.0";
   var FR={"Streak": "Série", "Time": "Temps", "Stats": "Stats", "Settings": "Réglages", "Next": "Suivant", "Close": "Fermer", "Statistics": "Statistiques", "From year": "De l'année", "To year": "À l'année", "Show day names on the wheel": "Afficher les noms des jours sur la roue", "Show timer": "Afficher le chronomètre", "Backup (stats and timing log)": "Sauvegarde (stats, temps et réglages)", "Export stats": "Exporter les stats", "Import stats": "Importer les stats", "Google sync (saves to your own Google Drive, browser only)": "Synchro Google (dans votre propre Google Drive, navigateur uniquement)", "Sign in": "Se connecter", "Sign out": "Se déconnecter", "Reset score": "Réinitialiser le score", "Save and play": "Enregistrer et jouer", "Cancel": "Annuler", "Reset": "Réinitialiser", "Import": "Importer", "Day of the week?": "Jour de la semaine ?", "Enter years between 1 and 9999.": "Entrez des années entre 1 et 9999.", "The first year must not be later than the last year.": "La première année ne doit pas être après la dernière.", "Reset your score, streak and timing log? This cannot be undone.": "Réinitialiser votre score, votre série et l'historique des temps ? Cette action est irréversible.", "Replace the stats on this device with the imported ones ({0} answers, {1} timed)?": "Remplacer les stats de cet appareil par celles importées ({0} réponses, {1} chronométrées) ?", "Code copied. Keep it somewhere safe, such as a note to yourself.": "Code copié. Gardez-le en lieu sûr, par exemple dans une note.", "Code ready. Select all and copy it.": "Code prêt. Sélectionnez tout et copiez-le.", "Paste your backup code in the box first.": "Collez d'abord votre code de sauvegarde dans la zone.", "That does not look like a valid backup code.": "Ce code de sauvegarde n'est pas valide.", "Imported.": "Importé.", "Tap Export to get a code, or paste a code here and tap Import": "Appuyez sur Exporter pour obtenir un code, ou collez un code ici puis appuyez sur Importer", "Could not load Google's sign-in script. Check your connection.": "Impossible de charger le script de connexion Google. Vérifiez votre connexion.", "Sign-in failed: {0}": "Échec de la connexion : {0}", "Not signed in ({0}). Tap Sign in in Settings.": "Non connecté ({0}). Appuyez sur Se connecter dans les réglages.", "Syncing...": "Synchronisation...", "Synced at {0}": "Synchronisé à {0}", "Google session expired. Tap Sign in in Settings to reconnect.": "Session Google expirée. Appuyez sur Se connecter dans les réglages.", "Google session expired. Tap Sign in to reconnect.": "Session Google expirée. Appuyez sur Se connecter.", "Google session expired. Reconnecting...": "Session Google expirée. Reconnexion...", "The Google Drive API is not switched on in your Google Cloud project. Enable it under APIs & Services > Library > Google Drive API, wait a minute, then tap Sign in.": "L'API Google Drive n'est pas activée dans votre projet Google Cloud. Activez-la dans APIs & Services > Library > Google Drive API, attendez une minute, puis appuyez sur Se connecter.", "Google refused access (403). Make sure the Drive API is enabled and that you tick the Drive permission box in Google's popup, then tap Sign in.": "Google a refusé l'accès (403). Vérifiez que l'API Drive est activée et cochez la permission Drive dans la fenêtre Google, puis appuyez sur Se connecter.", "Sync failed ({0}). Tap Sign in to try again.": "Échec de la synchronisation ({0}). Appuyez sur Se connecter pour réessayer.", "Google sync needs the page to be opened from http://localhost or a web address, not directly as a file.": "La synchro Google nécessite d'ouvrir la page depuis http://localhost ou une adresse web, pas directement comme fichier.", "Signed out. Your data stays in your Drive and on this device.": "Déconnecté. Vos données restent dans votre Drive et sur cet appareil.", "No correct timed answers yet. Turn on the timer in Settings and your answer times will be logged here.": "Aucune bonne réponse chronométrée pour l'instant. Activez le chronomètre dans les réglages pour enregistrer vos temps ici.", "Correct answers": "Bonnes réponses", "Average time": "Temps moyen", "Fastest": "Plus rapide", "Total time": "Temps total", "Total, all solves": "Total, toutes les réponses", "Best streak": "Meilleure série", "Answer time per correct answer": "Temps par bonne réponse", "Answer time per timed solve": "Temps par réponse chronométrée", "Show all timed solves, wrong ones too": "Afficher toutes les réponses chronométrées, même fausses", "Main line: average of the last 10 correct answers. Blue line: average of the last 10 solves, wrong ones included. Red dots are wrong answers. Zoom only changes the horizontal scale.": "Ligne principale : moyenne des 10 dernières bonnes réponses. Ligne bleue : moyenne des 10 dernières réponses, fausses comprises. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale.", "Correct timed answers only. The line is the average of the last 10. Zoom only changes the horizontal scale.": "Bonnes réponses chronométrées uniquement. La ligne est la moyenne des 10 dernières. Le zoom ne change que l'échelle horizontale.", "older": "ancien", "latest": "récent", "All timed solves": "Toutes les réponses chronométrées", "Average (of 10)": "Moyenne (sur 10)", "Average (of 25)": "Moyenne (sur 25)", "Status": "Statut", "Correct": "Correct", "Failed": "Raté", "<b>Century anchor.</b> The century is {0}. Anchor = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.": "<b>Jour d'ancrage du siècle.</b> Le siècle est {0}. Ancrage = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.", "<b>Last two digits.</b> {0}{1}.": "<b>Deux derniers chiffres.</b> {0}{1}.", " (from {0})": " (de {0})", "<b>Odd + 11.</b> ": "<b>Impair + 11.</b> ", "{0} is odd, so add 11: {0} + 11 = {1}": "{0} est impair, on ajoute 11 : {0} + 11 = {1}", "{0} is even, so it stays {0}": "{0} est pair, il reste {0}", "<b>Halve it.</b> ": "<b>Divisez par 2.</b> ", "<b>Odd + 11 again.</b> ": "<b>Impair + 11 encore.</b> ", "<b>Mod 7 and flip.</b> ": "<b>Modulo 7, puis 7 moins le reste.</b> ", "{0} mod 7 = {1}, then 7 − {1} = {2}": "{0} mod 7 = {1}, puis 7 − {1} = {2}", " (which is 0 mod 7)": " (soit 0 mod 7)", ". The shift is {0}.": ". Le décalage est {0}.", "<b>Doomsday of {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.": "<b>Doomsday de {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.", "<b>Doomsday date in {0}.</b> It is the {1}{2}.": "<b>Date Doomsday en {0}.</b> C'est le {1}{2}.", "{0} is a leap year": "{0} est bissextile", "{0} is not a leap year": "{0} n'est pas bissextile", "{0} {1} is a {2} in {3}.": "Le {1} {0} {3} est un {2}.", "<b>Distance to the {0}.</b> {1} − {2} = {3}{4}.": "<b>Écart jusqu'au {0}.</b> {1} − {2} = {3}{4}.", ", and {0} mod 7 = {1}": ", et {0} mod 7 = {1}", "<b>Count from the doomsday.</b> {0} + {1} = {2}{3}.": "<b>Comptez depuis le Doomsday.</b> {0} + {1} = {2}{3}.", "Answer: {0} = {1}": "Réponse : {0} = {1}"};
-  Object.assign(FR,{"Find the day of a date":"Trouver le jour d'une date","Explain":"Expliquer","Day":"Jour","Year":"Année","That date does not exist.":"Cette date n'existe pas.","Enter a day and a year.":"Entrez un jour et une année.","Average of {0}":"Moyenne sur {0}","Dashed: wrong answers included":"Pointillés : mauvaises réponses incluses","Correct answer":"Bonne réponse","Wrong answer":"Mauvaise réponse","Zoom only changes the horizontal scale.":"Le zoom ne change que l'échelle horizontale.","Chart options":"Options du graphique","Show average of {0}":"Afficher la moyenne sur {0}","Blue and dashed lines include wrong answers. Red dots are wrong answers. Zoom only changes the horizontal scale.":"Les lignes bleues et en pointillés incluent les mauvaises réponses. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale.","Correct timed answers only. Zoom only changes the horizontal scale.":"Bonnes réponses chronométrées uniquement. Le zoom ne change que l'échelle horizontale.","Hide data points":"Masquer les points","Show average of 25":"Afficher la moyenne sur 25","Amber line: average of the last 25.":"Ligne ambre : moyenne des 25 dernières.","Amber line: average of the last 25 (dashed: wrong ones included).":"Ligne ambre : moyenne des 25 dernières (pointillés : fausses comprises).","Months":"Mois","Months: {0} selected":"Mois : {0} sélectionné(s)","Months to train":"Mois à travailler","Check all":"Tout cocher","Uncheck all":"Tout décocher","Done":"Terminé","leap years only":"années bissextiles uniquement","Select at least one month.":"Sélectionnez au moins un mois.","There are no leap years in this year range.":"Il n'y a aucune année bissextile dans cette plage d'années."});
+  Object.assign(FR,{"Leap year":"Année bissextile","Not a leap year":"Année non bissextile","Doomsday":"Doomsday","Same weekday":"Même jour de la semaine","Your date":"Votre date","Find the day of a date":"Trouver le jour d'une date","Explain":"Expliquer","Day":"Jour","Year":"Année","That date does not exist.":"Cette date n'existe pas.","Enter a day and a year.":"Entrez un jour et une année.","Average of {0}":"Moyenne sur {0}","Dashed: wrong answers included":"Pointillés : mauvaises réponses incluses","Correct answer":"Bonne réponse","Wrong answer":"Mauvaise réponse","Zoom only changes the horizontal scale.":"Le zoom ne change que l'échelle horizontale.","Chart options":"Options du graphique","Show average of {0}":"Afficher la moyenne sur {0}","Blue and dashed lines include wrong answers. Red dots are wrong answers. Zoom only changes the horizontal scale.":"Les lignes bleues et en pointillés incluent les mauvaises réponses. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale.","Correct timed answers only. Zoom only changes the horizontal scale.":"Bonnes réponses chronométrées uniquement. Le zoom ne change que l'échelle horizontale.","Hide data points":"Masquer les points","Show average of 25":"Afficher la moyenne sur 25","Amber line: average of the last 25.":"Ligne ambre : moyenne des 25 dernières.","Amber line: average of the last 25 (dashed: wrong ones included).":"Ligne ambre : moyenne des 25 dernières (pointillés : fausses comprises).","Months":"Mois","Months: {0} selected":"Mois : {0} sélectionné(s)","Months to train":"Mois à travailler","Check all":"Tout cocher","Uncheck all":"Tout décocher","Done":"Terminé","leap years only":"années bissextiles uniquement","Select at least one month.":"Sélectionnez au moins un mois.","There are no leap years in this year range.":"Il n'y a aucune année bissextile dans cette plage d'années."});
   Object.assign(FR,{"Date asked":"Date demandée","Delete":"Supprimer","Delete this time? This cannot be undone.":"Supprimer ce temps ? Cette action est irréversible."});
   Object.assign(FR,{"Training":"Entraînement"});
   Object.assign(FR,{"Closest multiple: {0}":"Multiple le plus proche : {0}","Dates":"Dates","Mod 7":"Mod 7","Distance + mod 7":"Distance + mod 7","Specific year (empty = normal range)":"Année précise (vide = plage normale)","Start training":"Commencer l'entraînement","Stop training":"Arrêter l'entraînement","Result?":"Résultat ?","Enter a year between 1 and 9999.":"Entrez une année entre 1 et 9999.","That year is not a leap year.":"Cette année n'est pas bissextile."});
@@ -514,9 +547,30 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
       +"<li class=final style='list-style:none;margin-left:-22px'><b>"+t("Answer: {0} = {1}",res,DAYS[res])+"</b></li>";
   }
   $("whyBtn").onclick=explain;
-  $("calcBtn").onclick=function(){$("dtErr").textContent="";$("dtPop").classList.add("open")};
+  $("calcBtn").onclick=function(){$("dtErr").textContent="";renderCal();$("dtPop").classList.add("open")};
+  $("dtD").oninput=$("dtY").oninput=$("dtM").onchange=renderCal;
   $("dtClose").onclick=function(){$("dtPop").classList.remove("open")};
   var dtBack=false;
+  function renderCal(){
+    var el=$("dtCal"),y=parseInt($("dtY").value,10),sm=+$("dtM").value,sd=parseInt($("dtD").value,10);
+    if(isNaN(y)||y<1||y>9999)y=new Date().getFullYear();
+    var leap=isLeap(y),h="<div class='calhead'><b>"+y+"</b> · "+t(leap?"Leap year":"Not a leap year")+"</div>";
+    h+="<div class='calkey'><span><i class='dd'></i>"+t("Doomsday")+"</span><span><i class='dw'></i>"+t("Same weekday")+"</span><span><i class='sel'></i>"+t("Your date")+"</span></div><div class='cal12'>";
+    for(var m=0;m<12;m++){
+      var n=dim(y,m),first=weekday(y,m,1),ddm=DD[m][leap?1:0],dw=weekday(y,m,ddm),i,dd;
+      h+="<div class='mon"+(m===sm?" cur":"")+"' data-m='"+m+"'><div class='calt'>"+MONTHS[m]+" <em>("+ddm+")</em></div><div class='cal'>";
+      for(i=0;i<7;i++)h+="<b>"+DAYS[i].slice(0,2)+"</b>";
+      for(i=0;i<first;i++)h+="<i></i>";
+      for(dd=1;dd<=n;dd++){
+        var c=dd===ddm?"dd":(weekday(y,m,dd)===dw?"dw":"");
+        if(m===sm&&dd===sd)c+=" sel";
+        h+="<span class='"+c+"'>"+dd+"</span>";
+      }
+      h+="</div></div>";
+    }
+    el.innerHTML=h+"</div>";
+    var cur=el.querySelector(".mon.cur");if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"nearest"});
+  }
   function dtGo(){
     var d=parseInt($("dtD").value,10),y=parseInt($("dtY").value,10),m=+$("dtM").value;
     if(isNaN(d)||isNaN(y)){$("dtErr").textContent=t("Enter a day and a year.");return}
