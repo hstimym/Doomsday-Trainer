@@ -225,20 +225,468 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   #mid .dn.f{font-size:calc(var(--w)*.04)}
   #mid .tm{font-size:calc(var(--w)*.047)}
 }
+
+
+/* ── Refined Doomsday Trainer visual system ───────────────────────────── */
+:root{
+  --bg:#171410;
+  --ink:#f2eadf;
+  --soft:#aa9d8e;
+  --card:#26201b;
+  --line:#40352b;
+  --ok:#65c99a;
+  --bad:#eb806c;
+  --accent:#d47a3e;
+  --accent-soft:rgba(212,122,62,.16);
+}
+body{
+  background:
+    radial-gradient(ellipse at 2% 2%, rgba(139,76,37,.17), transparent 28rem),
+    radial-gradient(ellipse at 100% 100%, rgba(139,76,37,.12), transparent 30rem),
+    var(--bg);
+  font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.topbar{
+  width:100%;max-width:1600px;min-height:70px;margin:12px auto 0;padding:10px 16px;
+  display:grid;grid-template-columns:auto minmax(280px,1fr) auto;align-items:center;gap:22px;
+  border:1px solid rgba(212,122,62,.19);border-radius:22px;
+  background:linear-gradient(115deg,rgba(35,28,22,.94),rgba(25,21,17,.88));
+  box-shadow:0 12px 34px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.025);
+  color:var(--soft);font-size:14px;flex-wrap:nowrap;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;padding:0 20px 0 6px;border-right:1px solid var(--line);white-space:nowrap}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;color:var(--accent);font-size:27px;line-height:1}
+.brand-name{font-family:Georgia,"Times New Roman",serif;font-size:21px;letter-spacing:.01em;color:var(--ink)}
+.topbar .stats{display:flex;align-items:center;justify-content:center;gap:0;min-width:0}
+.metric{display:flex;align-items:center;gap:11px;padding:2px 24px;border-right:1px solid var(--line);white-space:nowrap}
+.metric:last-child{border-right:0}
+.metric-icon{display:grid;place-items:center;width:24px;color:var(--accent)}
+.metric-icon svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.metric-copy{display:flex;flex-direction:column;gap:1px}
+.metric-label{font-family:Georgia,"Times New Roman",serif;font-size:14px;color:var(--soft)}
+.topbar .metric b{font-size:17px;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ink)}
+.topbar .hb{display:flex;align-items:center;gap:8px;margin-left:0;padding-left:16px;border-left:1px solid var(--line)}
+.topbar button{font-family:inherit;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.topbar #gear,.topbar #statBtn,.topbar #langBtn,.topbar #trainBtn,.topbar #calcBtn{
+  min-height:40px;padding:8px 14px;border:1px solid rgba(170,157,142,.17);border-radius:999px;
+  background:rgba(255,255,255,.018);color:var(--ink);font-size:13px;font-weight:550;letter-spacing:.01em
+}
+.topbar #calcBtn{width:40px;padding:0;font-size:19px;border-radius:50%}
+.topbar #trainBtn{border-color:var(--accent);color:#e89a5c;background:var(--accent-soft);font-weight:650}
+.topbar #trainBtn.on{background:var(--accent);border-color:var(--accent);color:#1b1510}
+.topbar #gear:hover,.topbar #statBtn:hover,.topbar #langBtn:hover,.topbar #calcBtn:hover{border-color:rgba(212,122,62,.55);background:rgba(212,122,62,.08)}
+.topbar #trainBtn:hover{background:rgba(212,122,62,.24)}
+.topbar button:active{transform:translateY(1px)}
+main{justify-content:space-evenly;gap:10px;padding:clamp(10px,2vh,24px) 0}
+#date{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.035em;color:#f0e5d7;text-shadow:0 3px 24px rgba(212,122,62,.08)}
+#date .y{font-weight:700}
+#wheel{background:radial-gradient(circle at 50% 45%,#2b211a 0%,#211a15 72%);border:1px solid rgba(212,122,62,.24);box-shadow:0 0 0 1px rgba(255,255,255,.015),0 0 48px rgba(212,122,62,.055)}
+.n{border-color:#b96532;box-shadow:inset 0 1px rgba(255,255,255,.035);transition:transform .16s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.n:hover{border-color:#e18a4e;box-shadow:0 0 16px rgba(212,122,62,.13)}
+.n.ok{box-shadow:0 0 24px rgba(101,201,154,.16)}
+.n.bad{box-shadow:0 0 24px rgba(235,128,108,.14)}
+#mid{font-family:Georgia,"Times New Roman",serif}
+#nextBtn{background:linear-gradient(180deg,#f4ebdf,#e8d9c8);box-shadow:0 8px 26px rgba(212,122,62,.13);font-family:Georgia,"Times New Roman",serif;letter-spacing:.01em}
+#nextBtn:hover{filter:brightness(1.04);box-shadow:0 10px 30px rgba(212,122,62,.2)}
+#whyBtn{border:1px solid rgba(242,234,223,.5);background:rgba(255,255,255,.015)}
+@media(max-width:1000px){
+  .topbar{grid-template-columns:auto 1fr;gap:8px 14px;padding:10px 12px}
+  .brand{border-right:0;padding-right:0}
+  .topbar .hb{grid-column:2;grid-row:1;justify-content:flex-end;padding-left:0;border-left:0}
+  .topbar .stats{grid-column:1/-1;grid-row:2;justify-content:flex-start;border-top:1px solid rgba(170,157,142,.12);padding-top:8px}
+  .metric{padding:2px 18px 2px 4px;margin-right:14px}
+}
+@media(max-width:600px){
+  body{padding-left:12px;padding-right:12px}
+  .topbar{margin-top:8px;border-radius:17px;grid-template-columns:1fr;gap:9px;padding:10px}
+  .brand{grid-column:1;grid-row:1;justify-content:center}
+  .brand-name{font-size:19px}
+  .topbar .hb{grid-column:1;grid-row:2;justify-content:center;flex-wrap:wrap;gap:6px}
+  .topbar #gear,.topbar #statBtn,.topbar #langBtn,.topbar #trainBtn,.topbar #calcBtn{min-height:36px;padding:7px 11px;font-size:12px}
+  .topbar #calcBtn{width:36px;padding:0}
+  .topbar .stats{grid-column:1;grid-row:3;justify-content:space-around;gap:0;padding-top:8px}
+  .metric{padding:1px 9px;margin:0;gap:6px}
+  .metric-icon{width:18px}
+  .metric-icon svg{width:19px;height:19px}
+  .metric-label{font-size:11px}
+  .topbar .metric b{font-size:14px}
+  main{gap:4px;padding:8px 0}
+}
+@media(prefers-reduced-motion:reduce){.topbar button,.n{transition:none}}
+
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DOOMSDAY TRAINER — complete visual refresh
+   Keeps the existing DOM hooks and application logic intact.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#171410;
+  --ink:#f2eadf;
+  --soft:#a99d90;
+  --muted:#756b61;
+  --card:#211c17;
+  --card-2:#29221b;
+  --line:rgba(222,190,157,.14);
+  --line-strong:rgba(222,190,157,.24);
+  --accent:#ce7845;
+  --accent-bright:#e3945b;
+  --accent-wash:rgba(206,120,69,.12);
+  --ok:#68c99a;
+  --bad:#ed806d;
+  --radius:18px;
+  --shadow:0 24px 80px rgba(0,0,0,.28);
+  --w:min( min(42vh, 460px), 86vw );
+}
+html{background:var(--bg);color-scheme:dark;scroll-behavior:smooth}
+body{
+  min-height:100%;height:100dvh;padding:14px clamp(14px,3vw,42px) 18px;
+  gap:0;overflow:hidden;color:var(--ink);
+  background:
+    radial-gradient(ellipse at 0% 100%,rgba(101,65,41,.075),transparent 32rem),
+    radial-gradient(ellipse at 100% 0%,rgba(106,63,36,.065),transparent 30rem),
+    var(--bg);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.005em;
+}
+button,input,textarea,select{font-family:inherit}
+button{transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease,filter .18s ease}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent-bright);outline-offset:3px}
+
+/* Header / primary navigation */
+.topbar{
+  position:relative;z-index:3;flex:0 0 auto;width:100%;max-width:1580px;min-height:76px;
+  margin:0 auto;padding:12px 16px;display:grid;
+  grid-template-columns:minmax(210px,1fr) auto minmax(390px,1fr);align-items:center;gap:18px;
+  border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(112deg,rgba(39,31,24,.94),rgba(27,23,19,.94));
+  box-shadow:0 12px 38px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;padding:0 16px 0 4px;border:0;border-right:1px solid var(--line);white-space:nowrap}
+.brand-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(206,120,69,.32);border-radius:12px;background:var(--accent-wash);color:var(--accent-bright);font-size:23px;box-shadow:inset 0 1px rgba(255,255,255,.04)}
+.brand-name{display:block;color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,1.5vw,21px);letter-spacing:-.025em}
+.brand-name:after{content:"MENTAL CALENDAR TRAINING";display:block;margin-top:3px;color:var(--muted);font:600 9px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.17em}
+.topbar .stats{justify-content:center;align-items:center;gap:0;min-width:0}
+.metric{gap:10px;padding:3px clamp(12px,1.5vw,24px);margin:0;border-right:1px solid var(--line)}
+.metric-icon{width:22px;color:var(--accent)}
+.metric-icon svg{width:21px;height:21px}
+.metric-copy{gap:3px}
+.metric-label{font:500 11px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.topbar .metric b{font:650 16px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.topbar .hb{justify-content:flex-end;align-items:center;gap:7px;margin:0;padding:0 0 0 14px;border:0;border-left:1px solid var(--line)}
+.topbar #gear,.topbar #statBtn,.topbar #langBtn,.topbar #trainBtn,.topbar #calcBtn{
+  min-height:38px;padding:8px 13px;border:1px solid transparent;border-radius:11px;
+  background:transparent;color:var(--soft);font-size:12px;font-weight:600;letter-spacing:.015em;
+}
+.topbar #calcBtn{width:38px;padding:0;border-color:var(--line);border-radius:50%;font-size:17px;color:var(--ink)}
+.topbar #trainBtn{border-color:rgba(206,120,69,.38);background:var(--accent-wash);color:var(--accent-bright)}
+.topbar #trainBtn.on{background:var(--accent);border-color:var(--accent);color:#1b1510;box-shadow:0 5px 18px rgba(206,120,69,.2)}
+.topbar #gear:hover,.topbar #statBtn:hover,.topbar #langBtn:hover,.topbar #calcBtn:hover{border-color:var(--line-strong);background:rgba(255,255,255,.045);color:var(--ink)}
+.topbar #trainBtn:hover{background:rgba(206,120,69,.2);color:#f3b17e}
+.topbar button:active{transform:translateY(1px)}
+
+/* Date lookup belongs beside the date it acts on, not in global navigation. */
+.date-tools{display:flex;justify-content:center;margin-top:-26px;margin-bottom:-12px}
+.date-action{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:6px 11px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted);font:550 12px/1 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.015em;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.date-action svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.date-action:hover{border-color:var(--line);background:rgba(255,255,255,.035);color:var(--ink)}
+.date-action:focus-visible{outline:2px solid var(--accent-bright);outline-offset:3px}
+
+/* Main practice stage */
+#game{
+  position:relative;isolation:isolate;flex:1;min-height:0;width:100%;max-width:980px;margin:0 auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(20px,4.2vh,42px);padding:clamp(20px,4vh,46px) 12px;
+}
+#game:before{content:"DAILY CALENDAR CHALLENGE";color:var(--muted);font:650 10px/1 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.23em}
+#date{position:relative;color:var(--ink);font:400 clamp(34px,5.2vw,64px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.045em;text-shadow:0 5px 35px rgba(206,120,69,.09)}
+#date:after{content:"";display:block;width:74px;height:1px;margin:18px auto 0;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.85}
+#date .y{font-weight:700;color:#fff7ec}
+#wheel{
+  width:var(--w);height:var(--w);flex:0 0 auto;border-radius:50%;
+  background:radial-gradient(circle at 50% 43%,#30251d 0%,#251e18 66%,#201a15 100%);
+  border:1px solid rgba(206,120,69,.25);
+  box-shadow:0 0 0 9px rgba(206,120,69,.025),0 0 0 1px rgba(255,255,255,.025),0 28px 80px rgba(0,0,0,.22),0 0 65px rgba(206,120,69,.055);
+}
+#wheel:after{content:"";position:absolute;inset:7%;border:1px solid rgba(255,255,255,.035);border-radius:50%;pointer-events:none}
+.n{
+  width:21%;height:21%;border:1px solid rgba(206,120,69,.82);background:#211a15;color:var(--ink);
+  box-shadow:inset 0 1px rgba(255,255,255,.045),0 4px 14px rgba(0,0,0,.12);
+  font:700 clamp(23px,5.3vw,37px)/1 Georgia,"Times New Roman",serif;
+  transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.n small{font:500 9px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;color:var(--soft);letter-spacing:.04em;margin-top:5px}
+.n:hover{transform:scale(1.055);border-color:var(--accent-bright);box-shadow:0 0 24px rgba(206,120,69,.15),inset 0 1px rgba(255,255,255,.07)}
+.n:active{transform:scale(.96)}
+.n.ok{background:var(--ok);border-color:var(--ok);color:#10251b;box-shadow:0 0 30px rgba(104,201,154,.19)}
+.n.ok small,.n.bad small{color:inherit}
+.n.bad{background:var(--bad);border-color:var(--bad);color:#321713;box-shadow:0 0 30px rgba(237,128,109,.17)}
+#mid{font-family:Georgia,"Times New Roman",serif;color:var(--soft)}
+#mid strong{font-weight:700;color:#fff4e8;text-shadow:0 4px 20px rgba(0,0,0,.2)}
+#mid .dn{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.025em}
+#mid .tm{font:500 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;color:var(--muted);letter-spacing:.08em}
+.btnrow{width:min(440px,calc(var(--w) + 60px));gap:10px}
+#nextBtn{min-height:54px;padding:13px 22px;border:1px solid #f1e4d4;border-radius:14px;background:linear-gradient(180deg,#f5ede3,#e7d8c8);color:#211912;font:650 15px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.01em;box-shadow:0 9px 28px rgba(0,0,0,.2),0 4px 20px rgba(206,120,69,.12)}
+#nextBtn:hover{filter:brightness(1.055);transform:translateY(-2px);box-shadow:0 13px 34px rgba(0,0,0,.24),0 6px 24px rgba(206,120,69,.17)}
+#whyBtn{width:54px;min-width:54px;min-height:54px;border:1px solid var(--line-strong);border-radius:14px;background:rgba(255,255,255,.025);color:var(--ink);font-size:18px}
+#whyBtn:hover{border-color:var(--accent);background:var(--accent-wash)}
+
+/* Full-screen views */
+#settings,#explain,#stats{
+  background:radial-gradient(ellipse at 50% 0%,rgba(110,69,42,.13),transparent 38rem),var(--bg);
+  padding:clamp(22px,4vw,54px) clamp(18px,5vw,70px) max(24px,env(safe-area-inset-bottom));
+}
+#settings,#explain{gap:22px;overscroll-behavior:contain}
+#settings{width:100%;align-items:stretch}
+#settings h2,#explain h2,.sthead h2{max-width:1080px;width:100%;margin:0 auto;color:var(--ink);font:400 clamp(30px,4vw,44px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.035em}
+#settings:before{content:"PREFERENCES & DATA";display:block;width:100%;max-width:1080px;margin:0 auto -12px;color:var(--accent);font:700 10px/1 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.2em}
+#settings>*{width:100%;max-width:1080px;margin-left:auto;margin-right:auto}
+#settings .row{gap:16px}
+#settings label{gap:9px;color:var(--soft);font:600 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.025em}
+#settings input[type=number],#settings input[type=text],#settings textarea,#settings select{
+  min-height:48px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);color:var(--ink);font:500 15px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;
+  box-shadow:inset 0 1px rgba(255,255,255,.025);transition:border-color .18s,background .18s;
+}
+#settings input:focus,#settings textarea:focus{border-color:rgba(206,120,69,.65);background:#282019;outline:none}
+#settings .presets,#settings .tools{gap:8px}
+#settings .presets button,#settings .tools button,#settings .act button,#explain .act button{
+  min-height:42px;padding:10px 15px;border:1px solid var(--line);border-radius:11px;
+  background:var(--card);color:var(--soft);font:600 12px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;
+}
+#settings .presets button:hover,#settings .tools button:hover{border-color:var(--accent);color:var(--ink);background:var(--accent-wash)}
+#settings .chk{display:flex;flex-direction:row;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.018);color:var(--ink);font-size:13px}
+#settings .chk input{width:18px;height:18px;accent-color:var(--accent)}
+#settings textarea{min-height:90px;resize:vertical}
+#bkmsg,#gmsg,#err{color:var(--soft);font:500 12px/1.5 Inter,ui-sans-serif,system-ui,sans-serif}
+#settings .act{position:sticky;bottom:-24px;padding:16px 0 max(8px,env(safe-area-inset-bottom));margin-top:auto;background:linear-gradient(180deg,transparent,var(--bg) 22%);gap:10px}
+#settings .act button{min-height:48px}
+#settings .act #reset{border-color:rgba(237,128,109,.28);color:var(--bad);background:rgba(237,128,109,.07)}
+#settings .act .primary,#explain .act .primary{border-color:var(--accent);background:var(--accent);color:#21150e;font-weight:750}
+#settings .act .primary:hover,#explain .act .primary:hover{background:var(--accent-bright)}
+
+/* Statistics dashboard */
+#stats{padding:clamp(22px,3vw,42px) clamp(16px,4vw,56px) max(20px,env(safe-area-inset-bottom));overflow:hidden}
+.stwrap{width:100%;max-width:1180px;gap:20px}
+.sthead{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.sthead h2{font-size:clamp(30px,4vw,42px)}
+#stClose{min-height:40px;padding:8px 15px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--soft);font:600 12px Inter,ui-sans-serif,system-ui,sans-serif}
+#stClose:hover{border-color:var(--accent);color:var(--ink)}
+#stBody{gap:16px;overflow:auto;padding:2px 2px 14px}
+#stats h3{color:var(--soft);font:700 11px Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.cards{gap:12px}
+.card{min-height:100px;padding:17px 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(43,34,26,.95),rgba(31,26,21,.95));text-align:left;box-shadow:inset 0 1px rgba(255,255,255,.025)}
+.card b{margin-bottom:6px;color:var(--ink);font:650 clamp(22px,3vw,30px)/1 Inter,ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.card span{color:var(--muted);font:600 10px/1.35 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.card span.sub{margin-top:5px;color:var(--soft);font-size:11px;text-transform:none;letter-spacing:0}
+#chart{min-height:220px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#241e18,#1d1915);box-shadow:inset 0 1px rgba(255,255,255,.025)}
+.charthead{min-height:38px}
+.note,.empty{color:var(--muted);font:500 12px/1.55 Inter,ui-sans-serif,system-ui,sans-serif}
+.zb button{border:1px solid var(--line);border-radius:9px;background:var(--card-2);color:var(--soft)}
+.zb button:hover{border-color:var(--accent);color:var(--ink)}
+.days{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.012)}
+.tt{font:500 12px Inter,ui-sans-serif,system-ui,sans-serif}
+.tt th{padding:11px 12px;background:#211c17;color:var(--soft);font-weight:650}
+.tt td{padding:10px 12px;border-color:var(--line);color:var(--ink)}
+.tt tbody tr:hover{background:rgba(206,120,69,.07)}
+.tt td.pb{color:var(--accent-bright)}
+
+/* Explanation view */
+#explain{align-items:center}
+#explain h2{padding-bottom:16px;border-bottom:1px solid var(--line)}
+#explain ol{width:100%;max-width:920px;margin:0 auto;padding-left:28px;color:var(--soft);font:400 16px/1.8 Inter,ui-sans-serif,system-ui,sans-serif}
+#explain li{padding:0 0 13px 7px;margin-bottom:12px;border-bottom:1px solid rgba(222,190,157,.08)}
+#explain li::marker{color:var(--accent);font-weight:700}
+#explain li b{color:var(--ink);font-weight:700}
+#explain li .sub{color:var(--muted);font-size:13px}
+#explain .final{padding:16px 18px;border:1px solid rgba(104,201,154,.35);border-radius:14px;background:rgba(104,201,154,.07);color:var(--ok);font-size:18px}
+#explain .act{width:100%;max-width:920px;margin: auto auto 0}
+
+/* Dialogs and popovers */
+#confirm,#monPop,#rowPop,#trPop,#chPop,#dtPop{background:rgba(9,8,7,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:18px}
+#confirm .box,#monPop .box,#rowPop .box,#trPop .box,#chPop .box,#dtPop .box{
+  max-width:520px;padding:24px;border:1px solid var(--line-strong);border-radius:20px;
+  background:linear-gradient(145deg,#2b231c,#1e1915);box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.04);
+}
+#confirm .box{font:500 15px/1.6 Inter,ui-sans-serif,system-ui,sans-serif}
+#monPop .mt,#rowPop .mt,#trPop .mt,#chPop .mt,#dtPop .mt{color:var(--ink);font:400 25px/1.15 Georgia,"Times New Roman",serif}
+#monPop .btns button,#rowPop .btns button,#trPop .btns button,#chPop .btns button,#dtPop .btns button,#confirm .btns button{
+  min-height:44px;border:1px solid var(--line);border-radius:11px;background:var(--card-2);color:var(--soft);font:600 12px Inter,ui-sans-serif,system-ui,sans-serif;
+}
+#monPop .btns .primary,#rowPop .btns .primary,#trPop .btns .primary,#chPop .btns .primary,#dtPop .btns .primary,#confirm #cfYes{background:var(--accent);border-color:var(--accent);color:#20150e;font-weight:750}
+#confirm #cfYes{background:var(--bad);border-color:var(--bad);color:#28130f}
+#trPop .trm label,#monPop .mlist label,.chl label{padding:11px 12px;border:1px solid rgba(222,190,157,.08);border-radius:10px;background:rgba(255,255,255,.018);color:var(--ink);font:500 13px Inter,ui-sans-serif,system-ui,sans-serif}
+#trPop input,#monPop input,.chl input{accent-color:var(--accent)}
+#dtPop .dtrow input,#dtPop .dtrow select{min-height:48px;border:1px solid var(--line);border-radius:11px;background:#211b16;color:var(--ink);font:500 16px Inter,ui-sans-serif,system-ui,sans-serif}
+#dtPop .box{max-width:980px}
+.cal span{border-radius:7px}
+.cal span.dw{border-color:var(--accent);color:var(--accent-bright)}
+.cal span.dd{background:var(--accent);border-color:var(--accent);color:#21150e}
+.cal span.sel{outline-color:var(--ink)}
+.mon.cur{border-color:var(--line-strong);background:rgba(255,255,255,.025)}
+
+/* Small details and responsive behavior */
+#err,#trErr,#dtErr,#monErr{color:var(--bad)}
+.rp{gap:12px 20px}
+.rl{color:var(--muted);font:600 11px Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.rv{color:var(--ink);font:600 16px Inter,ui-sans-serif,system-ui,sans-serif}
+#rpDel{background:rgba(237,128,109,.1)!important;border-color:rgba(237,128,109,.3)!important;color:var(--bad)!important}
+.day{padding:10px 0;border-color:var(--line);font:500 12px Inter,ui-sans-serif,system-ui,sans-serif}
+.day span:last-child{color:var(--soft)}
+@media(max-width:1100px){
+  .topbar{grid-template-columns:minmax(190px,1fr) auto;gap:10px 14px}
+  .topbar .stats{grid-column:1/-1;grid-row:2;justify-content:flex-start;border-top:1px solid var(--line);padding-top:8px}
+  .topbar .hb{grid-column:2;grid-row:1}
+  .metric:first-child{padding-left:4px}
+}
+@media(max-width:650px){
+  body{height:100dvh;padding:8px 10px max(10px,env(safe-area-inset-bottom));}
+  .topbar{grid-template-columns:1fr;gap:8px;padding:10px;border-radius:16px;min-height:0}
+  .brand{grid-column:1;grid-row:1;justify-content:center;padding:0 0 8px;border:0;border-bottom:1px solid var(--line)}
+  .brand-mark{width:32px;height:32px;font-size:20px}
+  .brand-name{font-size:18px}
+  .brand-name:after{font-size:8px}
+  .topbar .hb{grid-column:1;grid-row:2;justify-content:center;flex-wrap:wrap;gap:4px;padding:0;border:0}
+  .topbar #gear,.topbar #statBtn,.topbar #langBtn,.topbar #trainBtn,.topbar #calcBtn{min-height:34px;padding:7px 10px;font-size:11px}
+  .topbar #calcBtn{width:34px;padding:0}
+  .topbar .stats{grid-column:1;grid-row:3;justify-content:space-around;padding-top:7px}
+  .metric{gap:6px;padding:1px 9px}
+  .metric-icon{width:16px}
+  .metric-icon svg{width:17px;height:17px}
+  .metric-label{font-size:9px}
+  .topbar .metric b{font-size:13px}
+  #game{gap:clamp(17px,3vh,28px);padding:14px 2px}
+  #game:before{font-size:9px}
+  #date{font-size:clamp(31px,8vw,46px)}
+  #date:after{margin-top:12px}
+  .date-tools{margin-top:-17px;margin-bottom:-8px}
+  .date-action{min-height:32px;font-size:11px}
+  :root{--w:min( min(40vh, 390px), 82vw )}
+  .n{font-size:clamp(22px,7vw,32px)}
+  .n small{font-size:8px;margin-top:3px}
+  #nextBtn,#whyBtn{min-height:48px}
+  #whyBtn{width:48px;min-width:48px}
+  #settings,#explain{padding:24px 16px max(18px,env(safe-area-inset-bottom));gap:17px}
+  #settings .row{flex-direction:column}
+  #settings .act{bottom:-18px}
+  #settings .act button{font-size:11px;padding:10px 8px}
+  #stats{padding:20px 12px max(14px,env(safe-area-inset-bottom))}
+  .stwrap{gap:14px}
+  .cards{gap:7px}
+  .card{min-height:82px;padding:12px 9px}
+  .card b{font-size:20px}
+  .card span{font-size:9px}
+  #chart{min-height:160px}
+  #explain ol{font-size:14px;line-height:1.7}
+  #monPop .box,#rowPop .box,#trPop .box,#chPop .box,#dtPop .box,#confirm .box{padding:18px;border-radius:16px}
+}
+@media(max-height:650px) and (min-width:651px){
+  #game{gap:12px;padding:8px}
+  :root{--w:min(36vh,390px)}
+  #date{font-size:min(5.5vh,52px)}
+  .topbar{min-height:62px;padding:8px 12px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+
+/* User refinements: quiet navigation, no redundant branding, no central halo */
+.topbar{
+  grid-template-columns:minmax(0,1fr) auto;
+  min-height:64px;
+  padding:10px 16px;
+  gap:18px;
+}
+.topbar .stats{justify-content:flex-start}
+.topbar .hb{justify-content:flex-end;padding-left:16px;border-left:1px solid var(--line)}
+.topbar #trainBtn{
+  border-color:var(--line);
+  background:transparent;
+  color:var(--soft);
+  font-weight:550;
+  box-shadow:none;
+}
+.topbar #trainBtn:hover{
+  border-color:var(--line-strong);
+  background:rgba(255,255,255,.045);
+  color:var(--ink);
+}
+.topbar #trainBtn.on{
+  border-color:var(--accent);
+  background:var(--accent);
+  color:#1b1510;
+  box-shadow:0 4px 14px rgba(206,120,69,.13);
+}
+#game:before{content:none!important;display:none!important}
+#date:after{content:none!important;display:none!important}
+#wheel{
+  box-shadow:none!important;
+  border-color:rgba(206,120,69,.22);
+}
+#wheel:after{display:none!important;content:none!important}
+#mid{background:transparent!important;box-shadow:none!important;outline:0!important;border:0!important}
+@media(max-width:1000px){
+  .topbar{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}
+  .topbar .stats{grid-column:1;grid-row:1;border:0;padding:0}
+  .topbar .hb{grid-column:2;grid-row:1;border-left:1px solid var(--line);padding-left:12px}
+}
+@media(max-width:600px){
+  .topbar{grid-template-columns:1fr;gap:8px;padding:10px 12px}
+  .topbar .stats{grid-column:1;grid-row:2;justify-content:center;border-top:1px solid var(--line);padding-top:8px}
+  .topbar .hb{grid-column:1;grid-row:1;justify-content:center;border:0;padding:0;flex-wrap:wrap}
+  .metric{padding:1px 12px;margin:0}
+}
+
+/* Keep the background clean and uniform. */
+body{background:var(--bg)}
+
+/* Final polish: compact two-zone navigation and stable neutral states */
+.topbar{grid-template-columns:minmax(0,1fr) auto;gap:18px}
+.topbar .stats{grid-column:1;grid-row:1;justify-content:flex-start}
+.topbar .hb{grid-column:2;grid-row:1;justify-content:flex-end}
+.topbar #trainBtn{border-color:transparent;background:transparent;color:var(--soft);box-shadow:none;font-weight:600}
+.topbar #trainBtn:hover{border-color:var(--line-strong);background:rgba(255,255,255,.045);color:var(--ink)}
+.topbar #trainBtn.on{border-color:var(--accent);background:var(--accent);color:#1b1510;box-shadow:0 5px 18px rgba(206,120,69,.2)}
+.topbar #trainBtn.on:hover{background:var(--accent-bright);border-color:var(--accent-bright)}
+.topbar #langBtn{margin-left:7px;padding-left:15px;padding-right:15px;border-left:1px solid var(--line);border-radius:0;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.09em}
+.topbar #langBtn:hover{color:var(--ink);background:transparent;border-color:var(--line-strong)}
+@media(max-width:1100px){
+  .topbar{grid-template-columns:1fr auto}
+  .topbar .stats{grid-column:1;grid-row:1;border:0;padding:0}
+  .topbar .hb{grid-column:2;grid-row:1}
+}
+@media(max-width:650px){
+  .topbar{grid-template-columns:1fr;gap:8px}
+  .topbar .stats{grid-column:1;grid-row:1;justify-content:space-around;border:0;border-bottom:1px solid var(--line);padding:0 0 8px}
+  .topbar .hb{grid-column:1;grid-row:2;justify-content:center;flex-wrap:wrap}
+  .topbar #langBtn{margin-left:4px;padding-left:12px;padding-right:12px}
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="stats">
-    <span>Score <b id="score">0/0</b></span>
-    <span>Streak <b id="streak">0</b></span>
-    <span id="timebox" style="display:none">Time <b id="time">0.0s</b></span>
+<header class="topbar">
+  <div class="stats" aria-label="Performance">
+    <span class="metric"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3h8v4a4 4 0 0 1-8 0V3Z M8 5H4v2a4 4 0 0 0 4 4 M16 5h4v2a4 4 0 0 1-4 4 M12 11v5 M8 20h8 M10 16h4"/></svg></span><span class="metric-copy"><span class="metric-label">Score</span><b id="score">0/0</b></span></span>
+    <span class="metric"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-6.7 0-2.6-1.5-4.8-4.1-7.3.1 2.2-.8 3.3-1.7 3.8C13.4 7.7 11 4.7 8.5 2 9 6.7 5 9.2 5 15.1 5 19.2 7.9 22 12 22Z"/><path d="M12 19c1.7 0 2.8-1.2 2.8-2.7 0-1-.5-1.8-1.5-2.8-.1 1-.7 1.5-1.3 1.7-.1-1.1-.7-1.8-1.4-2.5-.1 1.8-1.4 2.5-1.4 3.8 0 1.5 1.1 2.5 2.8 2.5Z"/></svg></span><span class="metric-copy"><span class="metric-label">Streak</span><b id="streak">0</b></span></span>
+    <span class="metric" id="timebox" style="display:none"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span class="metric-copy"><span class="metric-label">Time</span><b id="time">0.0s</b></span></span>
   </div>
-  <div class="hb"><button id="calcBtn" aria-label="Explain a date">?</button><button id="trainBtn" aria-pressed="false">Training</button><button id="langBtn">EN</button><button id="statBtn">Stats</button><button id="gear" aria-label="Settings">Settings</button></div>
+  <nav class="hb" aria-label="Main navigation">
+    <button id="trainBtn" aria-pressed="false">Training</button>
+    <button id="statBtn">Stats</button>
+    <button id="langBtn" aria-label="Change language" title="Change language">EN</button>
+    <button id="gear" aria-label="Settings">Settings</button>
+  </nav>
 </header>
 
 <main id="game">
   <div id="date"><span id="md"></span> <span class="y" id="yr"></span></div>
+  <div class="date-tools">
+    <button id="calcBtn" class="date-action" aria-label="Choose a date" title="Choose a date">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3M8 16.5h3M14 13h2"/></svg>
+      <span>Choose date</span>
+    </button>
+  </div>
   <div id="wheel"><div id="mid"></div></div>
   <div class="btnrow"><button id="nextBtn">Next</button><button id="whyBtn" aria-label="Explain the calculation">?</button></div>
 </main>
@@ -264,10 +712,17 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     <label><input type="radio" name="trmode" value="date"> Dates</label>
     <label><input type="radio" name="trmode" value="mod"> Mod 7</label>
     <label><input type="radio" name="trmode" value="dist"> Distance + mod 7</label>
+    <label><input type="radio" name="trmode" value="century"> Century anchors</label>
   </div>
   <div id="trDate">
     <label>Specific year (empty = normal range)<input id="trYear" type="number" inputmode="numeric" min="1" max="9999"></label>
     <div class="tools"><button id="monBtn"></button></div>
+  </div>
+  <div id="trCentury" style="display:none">
+    <div class="row">
+      <label>From century block<select id="trCenturyFrom"></select></label>
+      <label>To century block<select id="trCenturyTo"></select></label>
+    </div>
   </div>
   <div id="trErr"></div>
   <div class="btns"><button id="trCancel">Cancel</button><button id="trStop">Stop training</button><button id="trStart" class="primary">Start training</button></div>
@@ -312,6 +767,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     <button data-r="1583,2400">1583–2400</button>
   </div>
   <label class="chk"><input id="names" type="checkbox"> Show day names on the wheel</label>
+  <label class="chk"><input id="namesOnly" type="checkbox"> Show only day names</label>
   <label class="chk"><input id="timer" type="checkbox"> Show timer</label>
   <label>Backup (stats and timing log)
     <textarea id="bk" rows="3" spellcheck="false" autocapitalize="off" placeholder="Tap Export to get a code, or paste a code here and tap Import"></textarea>
@@ -333,11 +789,11 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   var DAY_L={en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],fr:["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"]};
   var MON_L={en:["January","February","March","April","May","June","July","August","September","October","November","December"],fr:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]};
   var lang="en",DAYS=DAY_L.en,MONTHS=MON_L.en,lastSecs="0.0";
-  var FR={"Streak": "Série", "Time": "Temps", "Stats": "Stats", "Settings": "Réglages", "Next": "Suivant", "Close": "Fermer", "Statistics": "Statistiques", "From year": "De l'année", "To year": "À l'année", "Show day names on the wheel": "Afficher les noms des jours sur la roue", "Show timer": "Afficher le chronomètre", "Backup (stats and timing log)": "Sauvegarde (stats, temps et réglages)", "Export stats": "Exporter les stats", "Import stats": "Importer les stats", "Google sync (saves to your own Google Drive, browser only)": "Synchro Google (dans votre propre Google Drive, navigateur uniquement)", "Sign in": "Se connecter", "Sign out": "Se déconnecter", "Reset score": "Réinitialiser le score", "Save and play": "Enregistrer et jouer", "Cancel": "Annuler", "Reset": "Réinitialiser", "Import": "Importer", "Day of the week?": "Jour de la semaine ?", "Enter years between 1 and 9999.": "Entrez des années entre 1 et 9999.", "The first year must not be later than the last year.": "La première année ne doit pas être après la dernière.", "Reset your score, streak and timing log? This cannot be undone.": "Réinitialiser votre score, votre série et l'historique des temps ? Cette action est irréversible.", "Replace the stats on this device with the imported ones ({0} answers, {1} timed)?": "Remplacer les stats de cet appareil par celles importées ({0} réponses, {1} chronométrées) ?", "Code copied. Keep it somewhere safe, such as a note to yourself.": "Code copié. Gardez-le en lieu sûr, par exemple dans une note.", "Code ready. Select all and copy it.": "Code prêt. Sélectionnez tout et copiez-le.", "Paste your backup code in the box first.": "Collez d'abord votre code de sauvegarde dans la zone.", "That does not look like a valid backup code.": "Ce code de sauvegarde n'est pas valide.", "Imported.": "Importé.", "Tap Export to get a code, or paste a code here and tap Import": "Appuyez sur Exporter pour obtenir un code, ou collez un code ici puis appuyez sur Importer", "Could not load Google's sign-in script. Check your connection.": "Impossible de charger le script de connexion Google. Vérifiez votre connexion.", "Sign-in failed: {0}": "Échec de la connexion : {0}", "Not signed in ({0}). Tap Sign in in Settings.": "Non connecté ({0}). Appuyez sur Se connecter dans les réglages.", "Syncing...": "Synchronisation...", "Synced at {0}": "Synchronisé à {0}", "Google session expired. Tap Sign in in Settings to reconnect.": "Session Google expirée. Appuyez sur Se connecter dans les réglages.", "Google session expired. Tap Sign in to reconnect.": "Session Google expirée. Appuyez sur Se connecter.", "Google session expired. Reconnecting...": "Session Google expirée. Reconnexion...", "The Google Drive API is not switched on in your Google Cloud project. Enable it under APIs & Services > Library > Google Drive API, wait a minute, then tap Sign in.": "L'API Google Drive n'est pas activée dans votre projet Google Cloud. Activez-la dans APIs & Services > Library > Google Drive API, attendez une minute, puis appuyez sur Se connecter.", "Google refused access (403). Make sure the Drive API is enabled and that you tick the Drive permission box in Google's popup, then tap Sign in.": "Google a refusé l'accès (403). Vérifiez que l'API Drive est activée et cochez la permission Drive dans la fenêtre Google, puis appuyez sur Se connecter.", "Sync failed ({0}). Tap Sign in to try again.": "Échec de la synchronisation ({0}). Appuyez sur Se connecter pour réessayer.", "Google sync needs the page to be opened from http://localhost or a web address, not directly as a file.": "La synchro Google nécessite d'ouvrir la page depuis http://localhost ou une adresse web, pas directement comme fichier.", "Signed out. Your data stays in your Drive and on this device.": "Déconnecté. Vos données restent dans votre Drive et sur cet appareil.", "No correct timed answers yet. Turn on the timer in Settings and your answer times will be logged here.": "Aucune bonne réponse chronométrée pour l'instant. Activez le chronomètre dans les réglages pour enregistrer vos temps ici.", "Correct answers": "Bonnes réponses", "Average time": "Temps moyen", "Fastest": "Plus rapide", "Total time": "Temps total", "Total, all solves": "Total, toutes les réponses", "Best streak": "Meilleure série", "Answer time per correct answer": "Temps par bonne réponse", "Answer time per timed solve": "Temps par réponse chronométrée", "Show all timed solves, wrong ones too": "Afficher toutes les réponses chronométrées, même fausses", "Main line: average of the last 10 correct answers. Blue line: average of the last 10 solves, wrong ones included. Red dots are wrong answers. Zoom only changes the horizontal scale.": "Ligne principale : moyenne des 10 dernières bonnes réponses. Ligne bleue : moyenne des 10 dernières réponses, fausses comprises. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale.", "Correct timed answers only. The line is the average of the last 10. Zoom only changes the horizontal scale.": "Bonnes réponses chronométrées uniquement. La ligne est la moyenne des 10 dernières. Le zoom ne change que l'échelle horizontale.", "older": "ancien", "latest": "récent", "All timed solves": "Toutes les réponses chronométrées", "Average (of 10)": "Moyenne (sur 10)", "Average (of 25)": "Moyenne (sur 25)", "Status": "Statut", "Correct": "Correct", "Failed": "Raté", "<b>Century anchor.</b> The century is {0}. Anchor = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.": "<b>Jour d'ancrage du siècle.</b> Le siècle est {0}. Ancrage = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.", "<b>Last two digits.</b> {0}{1}.": "<b>Deux derniers chiffres.</b> {0}{1}.", " (from {0})": " (de {0})", "<b>Odd + 11.</b> ": "<b>Impair + 11.</b> ", "{0} is odd, so add 11: {0} + 11 = {1}": "{0} est impair, on ajoute 11 : {0} + 11 = {1}", "{0} is even, so it stays {0}": "{0} est pair, il reste {0}", "<b>Halve it.</b> ": "<b>Divisez par 2.</b> ", "<b>Odd + 11 again.</b> ": "<b>Impair + 11 encore.</b> ", "<b>Mod 7 and flip.</b> ": "<b>Modulo 7, puis 7 moins le reste.</b> ", "{0} mod 7 = {1}, then 7 − {1} = {2}": "{0} mod 7 = {1}, puis 7 − {1} = {2}", " (which is 0 mod 7)": " (soit 0 mod 7)", ". The shift is {0}.": ". Le décalage est {0}.", "<b>Doomsday of {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.": "<b>Doomsday de {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.", "<b>Doomsday date in {0}.</b> It is the {1}{2}.": "<b>Date Doomsday en {0}.</b> C'est le {1}{2}.", "{0} is a leap year": "{0} est bissextile", "{0} is not a leap year": "{0} n'est pas bissextile", "{0} {1} is a {2} in {3}.": "Le {1} {0} {3} est un {2}.", "<b>Distance to the {0}.</b> {1} − {2} = {3}{4}.": "<b>Écart jusqu'au {0}.</b> {1} − {2} = {3}{4}.", ", and {0} mod 7 = {1}": ", et {0} mod 7 = {1}", "<b>Count from the doomsday.</b> {0} + {1} = {2}{3}.": "<b>Comptez depuis le Doomsday.</b> {0} + {1} = {2}{3}.", "Answer: {0} = {1}": "Réponse : {0} = {1}"};
+  var FR={"Streak": "Série", "Time": "Temps", "Stats": "Stats", "Settings": "Réglages", "Next": "Suivant", "Close": "Fermer", "Statistics": "Statistiques", "From year": "De l'année", "To year": "À l'année", "Show day names on the wheel": "Afficher les noms des jours sur la roue", "Show only day names": "Afficher uniquement les noms des jours", "Show timer": "Afficher le chronomètre", "Backup (stats and timing log)": "Sauvegarde (stats, temps et réglages)", "Export stats": "Exporter les stats", "Import stats": "Importer les stats", "Google sync (saves to your own Google Drive, browser only)": "Synchro Google (dans votre propre Google Drive, navigateur uniquement)", "Sign in": "Se connecter", "Sign out": "Se déconnecter", "Reset score": "Réinitialiser le score", "Save and play": "Enregistrer et jouer", "Cancel": "Annuler", "Reset": "Réinitialiser", "Import": "Importer", "Day of the week?": "Jour de la semaine ?", "Enter years between 1 and 9999.": "Entrez des années entre 1 et 9999.", "The first year must not be later than the last year.": "La première année ne doit pas être après la dernière.", "Reset your score, streak and timing log? This cannot be undone.": "Réinitialiser votre score, votre série et l'historique des temps ? Cette action est irréversible.", "Replace the stats on this device with the imported ones ({0} answers, {1} timed)?": "Remplacer les stats de cet appareil par celles importées ({0} réponses, {1} chronométrées) ?", "Code copied. Keep it somewhere safe, such as a note to yourself.": "Code copié. Gardez-le en lieu sûr, par exemple dans une note.", "Code ready. Select all and copy it.": "Code prêt. Sélectionnez tout et copiez-le.", "Paste your backup code in the box first.": "Collez d'abord votre code de sauvegarde dans la zone.", "That does not look like a valid backup code.": "Ce code de sauvegarde n'est pas valide.", "Imported.": "Importé.", "Tap Export to get a code, or paste a code here and tap Import": "Appuyez sur Exporter pour obtenir un code, ou collez un code ici puis appuyez sur Importer", "Could not load Google's sign-in script. Check your connection.": "Impossible de charger le script de connexion Google. Vérifiez votre connexion.", "Sign-in failed: {0}": "Échec de la connexion : {0}", "Not signed in ({0}). Tap Sign in in Settings.": "Non connecté ({0}). Appuyez sur Se connecter dans les réglages.", "Syncing...": "Synchronisation...", "Synced at {0}": "Synchronisé à {0}", "Google session expired. Tap Sign in in Settings to reconnect.": "Session Google expirée. Appuyez sur Se connecter dans les réglages.", "Google session expired. Tap Sign in to reconnect.": "Session Google expirée. Appuyez sur Se connecter.", "Google session expired. Reconnecting...": "Session Google expirée. Reconnexion...", "The Google Drive API is not switched on in your Google Cloud project. Enable it under APIs & Services > Library > Google Drive API, wait a minute, then tap Sign in.": "L'API Google Drive n'est pas activée dans votre projet Google Cloud. Activez-la dans APIs & Services > Library > Google Drive API, attendez une minute, puis appuyez sur Se connecter.", "Google refused access (403). Make sure the Drive API is enabled and that you tick the Drive permission box in Google's popup, then tap Sign in.": "Google a refusé l'accès (403). Vérifiez que l'API Drive est activée et cochez la permission Drive dans la fenêtre Google, puis appuyez sur Se connecter.", "Sync failed ({0}). Tap Sign in to try again.": "Échec de la synchronisation ({0}). Appuyez sur Se connecter pour réessayer.", "Google sync needs the page to be opened from http://localhost or a web address, not directly as a file.": "La synchro Google nécessite d'ouvrir la page depuis http://localhost ou une adresse web, pas directement comme fichier.", "Signed out. Your data stays in your Drive and on this device.": "Déconnecté. Vos données restent dans votre Drive et sur cet appareil.", "No correct timed answers yet. Turn on the timer in Settings and your answer times will be logged here.": "Aucune bonne réponse chronométrée pour l'instant. Activez le chronomètre dans les réglages pour enregistrer vos temps ici.", "Correct answers": "Bonnes réponses", "Average time": "Temps moyen", "Fastest": "Plus rapide", "Total time": "Temps total", "Total, all solves": "Total, toutes les réponses", "Best streak": "Meilleure série", "Answer time per correct answer": "Temps par bonne réponse", "Answer time per timed solve": "Temps par réponse chronométrée", "Show all timed solves, wrong ones too": "Afficher toutes les réponses chronométrées, même fausses", "Main line: average of the last 10 correct answers. Blue line: average of the last 10 solves, wrong ones included. Red dots are wrong answers. Zoom only changes the horizontal scale.": "Ligne principale : moyenne des 10 dernières bonnes réponses. Ligne bleue : moyenne des 10 dernières réponses, fausses comprises. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale.", "Correct timed answers only. The line is the average of the last 10. Zoom only changes the horizontal scale.": "Bonnes réponses chronométrées uniquement. La ligne est la moyenne des 10 dernières. Le zoom ne change que l'échelle horizontale.", "older": "ancien", "latest": "récent", "All timed solves": "Toutes les réponses chronométrées", "Average (of 10)": "Moyenne (sur 10)", "Average (of 25)": "Moyenne (sur 25)", "Status": "Statut", "Correct": "Correct", "Failed": "Raté", "<b>Century anchor.</b> The century is {0}. Anchor = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.": "<b>Jour d'ancrage du siècle.</b> Le siècle est {0}. Ancrage = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.", "<b>Last two digits.</b> {0}{1}.": "<b>Deux derniers chiffres.</b> {0}{1}.", " (from {0})": " (de {0})", "<b>Odd + 11.</b> ": "<b>Impair + 11.</b> ", "{0} is odd, so add 11: {0} + 11 = {1}": "{0} est impair, on ajoute 11 : {0} + 11 = {1}", "{0} is even, so it stays {0}": "{0} est pair, il reste {0}", "<b>Halve it.</b> ": "<b>Divisez par 2.</b> ", "<b>Odd + 11 again.</b> ": "<b>Impair + 11 encore.</b> ", "<b>Mod 7 and flip.</b> ": "<b>Modulo 7, puis 7 moins le reste.</b> ", "{0} mod 7 = {1}, then 7 − {1} = {2}": "{0} mod 7 = {1}, puis 7 − {1} = {2}", " (which is 0 mod 7)": " (soit 0 mod 7)", ". The shift is {0}.": ". Le décalage est {0}.", "<b>Doomsday of {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.": "<b>Doomsday de {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.", "<b>Doomsday date in {0}.</b> It is the {1}{2}.": "<b>Date Doomsday en {0}.</b> C'est le {1}{2}.", "{0} is a leap year": "{0} est bissextile", "{0} is not a leap year": "{0} n'est pas bissextile", "{0} {1} is a {2} in {3}.": "Le {1} {0} {3} est un {2}.", "<b>Distance to the {0}.</b> {1} − {2} = {3}{4}.": "<b>Écart jusqu'au {0}.</b> {1} − {2} = {3}{4}.", ", and {0} mod 7 = {1}": ", et {0} mod 7 = {1}", "<b>Count from the doomsday.</b> {0} + {1} = {2}{3}.": "<b>Comptez depuis le Doomsday.</b> {0} + {1} = {2}{3}.", "Answer: {0} = {1}": "Réponse : {0} = {1}"};
   Object.assign(FR,{"Leap year":"Année bissextile","Not a leap year":"Année non bissextile","Doomsday":"Doomsday","Same weekday":"Même jour de la semaine","Your date":"Votre date","Find the day of a date":"Trouver le jour d'une date","Explain":"Expliquer","Day":"Jour","Year":"Année","That date does not exist.":"Cette date n'existe pas.","Enter a day and a year.":"Entrez un jour et une année.","Average of {0}":"Moyenne sur {0}","Dashed: wrong answers included":"Pointillés : mauvaises réponses incluses","Correct answer":"Bonne réponse","Wrong answer":"Mauvaise réponse","Zoom only changes the horizontal scale.":"Le zoom ne change que l'échelle horizontale.","Chart options":"Options du graphique","Show average of {0}":"Afficher la moyenne sur {0}","Blue and dashed lines include wrong answers. Red dots are wrong answers. Zoom only changes the horizontal scale.":"Les lignes bleues et en pointillés incluent les mauvaises réponses. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale.","Correct timed answers only. Zoom only changes the horizontal scale.":"Bonnes réponses chronométrées uniquement. Le zoom ne change que l'échelle horizontale.","Hide data points":"Masquer les points","Show average of 25":"Afficher la moyenne sur 25","Amber line: average of the last 25.":"Ligne ambre : moyenne des 25 dernières.","Amber line: average of the last 25 (dashed: wrong ones included).":"Ligne ambre : moyenne des 25 dernières (pointillés : fausses comprises).","Months":"Mois","Months: {0} selected":"Mois : {0} sélectionné(s)","Months to train":"Mois à travailler","Check all":"Tout cocher","Uncheck all":"Tout décocher","Done":"Terminé","leap years only":"années bissextiles uniquement","Select at least one month.":"Sélectionnez au moins un mois.","There are no leap years in this year range.":"Il n'y a aucune année bissextile dans cette plage d'années."});
   Object.assign(FR,{"Date asked":"Date demandée","Delete":"Supprimer","Delete this time? This cannot be undone.":"Supprimer ce temps ? Cette action est irréversible."});
-  Object.assign(FR,{"Training":"Entraînement"});
-  Object.assign(FR,{"Closest multiple: {0}":"Multiple le plus proche : {0}","Dates":"Dates","Mod 7":"Mod 7","Distance + mod 7":"Distance + mod 7","Specific year (empty = normal range)":"Année précise (vide = plage normale)","Start training":"Commencer l'entraînement","Stop training":"Arrêter l'entraînement","Result?":"Résultat ?","Enter a year between 1 and 9999.":"Entrez une année entre 1 et 9999.","That year is not a leap year.":"Cette année n'est pas bissextile."});
+  Object.assign(FR,{"Training":"Entraînement","Choose date":"Choisir une date"});
+  Object.assign(FR,{"Century anchors":"Ancres des siècles","From century block":"À partir du siècle","To century block":"Jusqu’au siècle","Century: {0}":"Siècle : {0}","Century anchor: {0} mod 4 = {1}; (5 × {1} + 2) mod 7 = {2} → {3}":"Ancre du siècle : {0} mod 4 = {1} ; (5 × {1} + 2) mod 7 = {2} → {3}","Closest multiple: {0}":"Multiple le plus proche : {0}","Dates":"Dates","Mod 7":"Mod 7","Distance + mod 7":"Distance + mod 7","Specific year (empty = normal range)":"Année précise (vide = plage normale)","Start training":"Commencer l'entraînement","Stop training":"Arrêter l'entraînement","Result?":"Résultat ?","Enter a year between 1 and 9999.":"Entrez une année entre 1 et 9999.","That year is not a leap year.":"Cette année n'est pas bissextile."});
   function t(s){var r=(lang==="fr"&&FR.hasOwnProperty(s))?FR[s]:s;for(var i=1;i<arguments.length;i++)r=r.split("{"+(i-1)+"}").join(arguments[i]);return r}
   function setLangVars(){lang=cfg.lang==="fr"?"fr":"en";DAYS=DAY_L[lang];MONTHS=MON_L[lang]}
   function tr(root){
@@ -352,7 +808,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   function refreshMain(){
     if(!cur)return;
     if(cur.kind==="date")$("md").textContent=cur.d+" "+MONTHS[cur.m];
-    wheel.querySelectorAll(".n small").forEach(function(sm){sm.textContent=DAYS[+sm.parentNode.dataset.n].slice(0,3)});
+    wheel.querySelectorAll(".n").forEach(function(n){var day=DAYS[+n.dataset.n].slice(0,3);if(n.classList.contains("names-only"))n.textContent=day;else{var sm=n.querySelector("small");if(sm)sm.textContent=day}});
     if(locked)showResult(lastSecs);else mid.innerHTML=t(cur.kind==="date"?"Day of the week?":"Result?");
   }
   function applyLang(){
@@ -365,14 +821,14 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     dsel.innerHTML=MONTHS.map(function(mn,i){return "<option value='"+i+"'>"+mn+"</option>"}).join("");dsel.selectedIndex=dk;
     refreshMain();
   }
-  function cfgPart(){return {hideDots:cfg.hideDots,avgs:cfg.avgs,from:cfg.from,to:cfg.to,names:cfg.names,timer:cfg.timer,allSolves:cfg.allSolves,lang:cfg.lang}}
+  function cfgPart(){return {hideDots:cfg.hideDots,avgs:cfg.avgs,from:cfg.from,to:cfg.to,names:cfg.names,namesOnly:cfg.namesOnly,timer:cfg.timer,allSolves:cfg.allSolves,lang:cfg.lang}}
   function applyCfg(c){
-    var nm=cfg.names;
-    ["from","to","names","timer","allSolves","lang","hideDots","avgs"].forEach(function(k){if(c&&c[k]!==undefined)cfg[k]=c[k]});
-    setLangVars();if(cfg.names!==nm)buildWheel();
+    var nm=cfg.names, no=cfg.namesOnly;
+    ["from","to","names","namesOnly","timer","allSolves","lang","hideDots","avgs"].forEach(function(k){if(c&&c[k]!==undefined)cfg[k]=c[k]});
+    setLangVars();if(cfg.names!==nm||cfg.namesOnly!==no)buildWheel();
     $("timebox").style.display=cfg.timer?"":"none";applyLang();
   }
-  var cfg={from:1800,to:2199,names:false,timer:false,allSolves:false,gOn:false,gOk:false,lang:"en",cfgAt:0,hideDots:false,avgs:[10],train:{mode:"date",year:"",months:[0,1,2,3,4,5,6,7,8,9,10,11]}};
+  var cfg={from:1800,to:2199,names:false,namesOnly:false,timer:false,allSolves:false,gOn:false,gOk:false,lang:"en",cfgAt:0,hideDots:false,avgs:[10],train:{mode:"date",year:"",months:[0,1,2,3,4,5,6,7,8,9,10,11]}};
   var st={right:0,total:0,streak:0,log:[],epoch:0,dev:null,best:0,del:[]};
   var ME="";
   try{ME=localStorage.getItem("dd_dev")||"";if(!ME){ME=Math.random().toString(36).slice(2,10);localStorage.setItem("dd_dev",ME)}}catch(e){}
@@ -417,13 +873,14 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
 
   function buildWheel(){
     wheel.querySelectorAll(".n").forEach(function(n){n.remove()});
+    var numericOnly=!!(cfg.training&&cfg.train&&(cfg.train.mode==="mod"||cfg.train.mode==="dist"));
     for(var i=0;i<7;i++){
       var a=(i/7)*2*Math.PI-Math.PI/2;
       var b=document.createElement("button");
-      b.className="n";b.dataset.n=i;
-      b.style.left=(50+39*Math.cos(a))+"%";
-      b.style.top=(50+39*Math.sin(a))+"%";
-      b.innerHTML=i+(cfg.names?"<small>"+DAYS[i].slice(0,3)+"</small>":"");
+      b.className="n"+(!numericOnly&&cfg.namesOnly?" names-only":"");b.dataset.n=i;
+      b.style.left=(50+38*Math.cos(a))+"%";
+      b.style.top=(50+38*Math.sin(a))+"%";
+      b.innerHTML=numericOnly?i:(cfg.namesOnly?DAYS[i].slice(0,3):(i+(cfg.names?"<small>"+DAYS[i].slice(0,3)+"</small>":"")));
       b.addEventListener("click",function(){answer(+this.dataset.n)});
       wheel.appendChild(b);
     }
@@ -440,6 +897,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     if(mode==="mod"){var a=rnd(8,66),r=a%7;return {kind:"mod",q:a+" mod 7",w:r,a:a,mult:Math.floor(a/7)*7}}
     if(mode==="dist"){var x=rnd(1,31),z=rnd(1,31),df=x-z,r2=((df%7)+7)%7;return {kind:"dist",x:x,z:z,q:x+" \u2212 "+z+" mod 7",w:r2,f:sg(df)+" = "+sg(Math.floor(df/7))+" \u00d7 7 + "+r2,
       e:x+" \u2212 "+z+" = "+sg(df)+" mod 7 = "+sg(df%7||0)+(df%7<0?" + 7 = "+r2:"")}}
+    if(mode==="century"){var c0=tr&&tr.centuryFrom!=null?+tr.centuryFrom:0,c1=tr&&tr.centuryTo!=null?+tr.centuryTo:99,c=rnd(c0,c1),cm=c%4,aw=(5*cm+2)%7,span=c===0?"1–99":(c*100)+"–"+(c*100+99);return {kind:"century",c:c,cm:cm,q:t("Century: {0}",span),w:aw}}
     var months=(tr&&tr.months&&tr.months.length)?tr.months:[0,1,2,3,4,5,6,7,8,9,10,11];
     var fixed=(tr&&tr.year!==""&&tr.year!=null)?+tr.year:0;
     var okK=months.filter(function(k){return k<12||(fixed?isLeap(fixed):leapList(cfg.from,cfg.to).length>0)});
@@ -453,7 +911,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     cur=genQ();
     if(cur.kind==="date"){$("md").textContent=cur.d+" "+MONTHS[cur.m];$("yr").textContent=("000"+cur.y).slice(-4)}
     else{$("md").textContent=cur.q;$("yr").textContent=""}
-    wheel.classList.toggle("nodays",cur.kind!=="date");
+    wheel.classList.toggle("nodays",cur.kind==="mod"||cur.kind==="dist");
     wheel.querySelectorAll(".n").forEach(function(n){n.classList.remove("ok","bad")});
     mid.innerHTML=t(cur.kind==="date"?"Day of the week?":"Result?");
     $("nextBtn").style.visibility="hidden";$("whyBtn").style.display="none";
@@ -464,6 +922,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   }
 
   function calcLines(){
+    if(cur.kind==="century"){var rem=cur.c%4;return [t("Century anchor: {0} mod 4 = {1}; (5 × {1} + 2) mod 7 = {2} → {3}",cur.c,rem,cur.w,DAYS[cur.w])]}
     var M="\u2212";
     if(cur.kind==="mod")return [t("Closest multiple: {0}",cur.mult),cur.a+" "+M+" "+cur.mult+" = "+cur.w];
     var D=cur.x-cur.z,L=[cur.x+" "+M+" "+cur.z+" = "+sg(D)],R=D;
@@ -473,7 +932,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   }
   function showResult(secs){
     lastSecs=secs;
-    mid.innerHTML="<strong>"+cur.w+"</strong>"+(cur.kind==="date"?"<span class=dn>"+DAYS[cur.w]+"</span>":"<span class='dn f'>"+calcLines().map(function(l){return "<div>"+l+"</div>"}).join("")+"</span>")+(cfg.timer?"<span class=tm>"+secs+"s</span>":"");
+    mid.innerHTML=(cur.kind==="century"?"<strong>"+DAYS[cur.w]+"</strong>":"<strong>"+cur.w+"</strong>")+(cur.kind==="date"?"<span class=dn>"+DAYS[cur.w]+"</span>":"<span class='dn f'>"+calcLines().map(function(l){return "<div>"+l+"</div>"}).join("")+"</span>")+(cfg.timer?"<span class=tm>"+secs+"s</span>":"");
   }
 
   function answer(n){
@@ -709,7 +1168,7 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   // settings
   function openSettings(){
     $("from").value=cfg.from;$("to").value=cfg.to;
-    $("names").checked=cfg.names;$("timer").checked=cfg.timer;
+    $("names").checked=cfg.names;$("namesOnly").checked=!!cfg.namesOnly;$("timer").checked=cfg.timer;
     $("err").textContent=t("");$("settings").classList.add("open");
   }
   var pend=[];
@@ -734,11 +1193,13 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   document.querySelectorAll(".presets button").forEach(function(b){
     b.onclick=function(){var r=b.dataset.r.split(",");$("from").value=r[0];$("to").value=r[1]};
   });
+  $("names").onchange=function(){if(this.checked){$("namesOnly").checked=false}};
+  $("namesOnly").onchange=function(){if(this.checked){$("names").checked=false}};
   $("save").onclick=function(){
     var f=parseInt($("from").value,10),ty=parseInt($("to").value,10);
     if(isNaN(f)||isNaN(ty)||f<1||ty>9999){$("err").textContent=t("Enter years between 1 and 9999.");return}
     if(f>ty){$("err").textContent=t("The first year must not be later than the last year.");return}
-    cfg.from=f;cfg.to=ty;cfg.cfgAt=Date.now();cfg.names=$("names").checked;cfg.timer=$("timer").checked;
+    cfg.from=f;cfg.to=ty;cfg.cfgAt=Date.now();cfg.names=$("names").checked&&!$("namesOnly").checked;cfg.namesOnly=$("namesOnly").checked;cfg.timer=$("timer").checked;
     save();buildWheel();$("settings").classList.remove("open");next();
   };
   
@@ -778,14 +1239,15 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   };
 
   // statistics page (fits the screen: the chart takes the remaining height, the day list scrolls on its own)
-  var chartData=null,statOk=null,zoom=null,hOver=0;
+  var chartData=null,statOk=null,zoom=null,hOver=0,chartObserver=null,chartBoxSize="";
   function fmt(v){return v.toFixed(2)+"s"}
   function chartCenter(){var sc=$("sc");return sc&&sc.scrollWidth?(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth:null}
   function drawChart(center){
     var box=$("chart");if(!box||!chartData)return;
     var R=cfg.allSolves?chartData:statOk,n=R.length,ts=R.map(function(e){return T(e)});
     box.innerHTML="<div id='sc'></div>";
-    var viewW=$("sc").clientWidth||300,H=hOver||$("sc").clientHeight||190;
+    var scBox=$("sc"),viewW=scBox.clientWidth,H=hOver||scBox.clientHeight||190;
+    if(viewW<160){requestAnimationFrame(function(){if($("stats").classList.contains("open"))drawChart(center)});return}
     var pt=12,pb=22,pad=10,ih=H-pt-pb;
     var sorted=ts.slice().sort(function(a,b){return a-b});
     var max=Math.max(1,sorted[n-1]);
@@ -825,7 +1287,8 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     var c2=$("sc").clientHeight;
     if(c2&&Math.abs(c2-H)>1&&!hOver){hOver=c2;drawChart(center);hOver=0;return}
     var sc=$("sc");
-    sc.scrollLeft=(center==null)?sc.scrollWidth:center*sc.scrollWidth-sc.clientWidth/2;
+    // A fresh chart starts at its left edge. Only preserve a center when redrawing an existing view.
+    sc.scrollLeft=(center==null)?0:Math.max(0,center*sc.scrollWidth-sc.clientWidth/2);
     var tip=$("tip"),hv=$("hv");
     var vl=$("vl");
     function hideTip(){tip.style.display="none";hv.style.display="none";vl.style.display="none"}
@@ -986,20 +1449,39 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
     $("chBtn").onclick=function(){renderCh();$("chPop").classList.add("open")};
     $("zin").onclick=function(){setZoom(1.5)};
     $("zout").onclick=function(){setZoom(1/1.5)};
-    drawChart();
+    // The statistics overlay is display:none until opened. Wait for its layout to settle,
+    // then draw at the real available width instead of the temporary first-frame width.
+    if(chartObserver){chartObserver.disconnect();chartObserver=null}
+    chartBoxSize="";
+    if(window.ResizeObserver){
+      chartObserver=new ResizeObserver(function(){
+        var r=$("chart").getBoundingClientRect(),key=Math.round(r.width)+"x"+Math.round(r.height);
+        if(key!==chartBoxSize){
+          chartBoxSize=key;
+          if(chartData&&$("stats").classList.contains("open"))requestAnimationFrame(function(){drawChart(chartCenter())});
+        }
+      });
+      chartObserver.observe($("chart"));
+    }
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      if($("stats").classList.contains("open")){zoom=1;drawChart(0)}
+    })});
   }
   function updTrain(){$("trainBtn").classList.toggle("on",!!cfg.training);$("trainBtn").setAttribute("aria-pressed",cfg.training?"true":"false")}
-  function trShow(){$("trDate").style.display=document.querySelector("input[name=trmode]:checked").value==="date"?"":"none"}
+  function initCenturyRange(){
+    ["trCenturyFrom","trCenturyTo"].forEach(function(id){var el=$(id);if(el.options.length)return;for(var c=0;c<100;c++){var o=document.createElement("option");o.value=c;o.textContent=c===0?"1–99":(c*100)+"–"+(c*100+99);el.appendChild(o)}})
+  }
+  function trShow(){var mode=document.querySelector("input[name=trmode]:checked").value;$("trDate").style.display=mode==="date"?"":"none";$("trCentury").style.display=mode==="century"?"":"none"}
   [].forEach.call(document.querySelectorAll("input[name=trmode]"),function(i){i.onchange=trShow});
   $("trainBtn").onclick=function(){
-    var tr=cfg.train||{};
+    var tr=cfg.train||{};initCenturyRange();
     [].forEach.call(document.querySelectorAll("input[name=trmode]"),function(i){i.checked=(i.value===(tr.mode||"date"))});
-    $("trYear").value=tr.year||"";pend=(tr.months||[0,1,2,3,4,5,6,7,8,9,10,11]).slice();updMonBtn();
+    $("trYear").value=tr.year||"";$("trCenturyFrom").value=tr.centuryFrom!=null?tr.centuryFrom:0;$("trCenturyTo").value=tr.centuryTo!=null?tr.centuryTo:99;pend=(tr.months||[0,1,2,3,4,5,6,7,8,9,10,11]).slice();updMonBtn();
     trShow();$("trStop").style.display=cfg.training?"":"none";$("trErr").textContent="";
     $("trPop").classList.add("open");
   };
   $("trCancel").onclick=function(){$("trPop").classList.remove("open")};
-  $("trStop").onclick=function(){cfg.training=false;save();updTrain();$("trPop").classList.remove("open");next()};
+  $("trStop").onclick=function(){cfg.training=false;save();updTrain();$("trPop").classList.remove("open");buildWheel();next()};
   $("trStart").onclick=function(){
     var mode=document.querySelector("input[name=trmode]:checked").value,yv="";
     if(mode==="date"){
@@ -1011,8 +1493,10 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
         if(yv===""&&!leapList(cfg.from,cfg.to).length){$("trErr").textContent=t("There are no leap years in this year range.");return}
       }
     }
-    cfg.train={mode:mode,year:yv,months:pend.slice()};cfg.training=true;
-    save();updTrain();$("trPop").classList.remove("open");next();
+    var cf=+$("trCenturyFrom").value,ct=+$("trCenturyTo").value;
+    if(mode==="century"&&cf>ct){$("trErr").textContent=lang==="fr"?"Le premier siècle doit précéder le dernier.":"The first century block must not be later than the last.";return}
+    cfg.train={mode:mode,year:yv,months:pend.slice(),centuryFrom:cf,centuryTo:ct};cfg.training=true;
+    save();updTrain();$("trPop").classList.remove("open");buildWheel();next();
   };
   $("langBtn").onclick=function(){cfg.lang=lang==="en"?"fr":"en";cfg.cfgAt=Date.now();save();setLangVars();applyLang()};
   $("statBtn").onclick=function(){$("stats").classList.add("open");renderStats()};
@@ -1031,5 +1515,66 @@ textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--li
   if(cfg.gOn&&gTok&&location.protocol!=="file:")gSync();
 })();
 </script>
+
+
+
+<style>
+/* Circular weekday controls with subtle radial separators */
+#wheel{overflow:visible}
+#wheel:before,#wheel:after{display:none!important;content:none!important}
+#wheel .n{
+  z-index:1;width:21%;height:21%;margin:-10.5% 0 0 -10.5%;border:1px solid rgba(206,120,69,.82);border-radius:50%;
+  background:#211a15;color:var(--ink);box-shadow:inset 0 1px rgba(255,255,255,.045),0 4px 14px rgba(0,0,0,.12);
+  transition:transform .16s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+#wheel .n:hover{border-color:var(--accent-bright);box-shadow:0 0 24px rgba(206,120,69,.15),inset 0 1px rgba(255,255,255,.07);transform:scale(1.055)}
+#wheel .n:active{transform:scale(.96)}
+#wheel .n.ok{background:var(--ok);border-color:var(--ok);color:#10251b;box-shadow:0 0 30px rgba(104,201,154,.19)}
+#wheel .n.bad{background:var(--bad);border-color:var(--bad);color:#321713;box-shadow:0 0 30px rgba(237,128,109,.17)}
+#wheel .n.ok small,#wheel .n.bad small{color:inherit}
+#wheel .n small{font-size:clamp(10px,1.15vw,12px);font-weight:600;letter-spacing:.025em}
+#mid{z-index:2}
+@media(max-width:600px){
+  #wheel .n{font-size:clamp(22px,7vw,32px)}
+  #wheel .n small{font-size:clamp(10px,2.8vw,11px);margin-top:3px}
+}
+@media(prefers-reduced-motion:reduce){#wheel .n{transition:none}}
+</style>
+
 </body>
 </html>
+
+<style>
+/* Wheel readability refinement */
+#wheel .n{
+  font-size:clamp(29px, 5.8vw, 43px);
+  font-weight:750;
+  line-height:1;
+  gap:5px;
+}
+#wheel .n small{
+  display:block;
+  margin-top:2px;
+  color:#e4d7c8;
+  font:650 clamp(10px, 1.15vw, 12px)/1.15 Inter,ui-sans-serif,system-ui,sans-serif;
+  letter-spacing:.025em;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+#wheel .n.ok small,#wheel .n.bad small{color:inherit}
+@media(max-width:600px){
+  #wheel .n{font-size:clamp(27px, 8vw, 35px)}
+  #wheel .n small{font-size:clamp(10px, 2.8vw, 11px);margin-top:3px}
+}
+</style>
+
+<style>
+/* Compact weekday-only wheel mode */
+#wheel .n.names-only{
+  font:650 clamp(13px, 2.2vw, 17px)/1 Inter,ui-sans-serif,system-ui,sans-serif;
+  letter-spacing:.015em;
+  white-space:nowrap;
+}
+@media(max-width:600px){
+  #wheel .n.names-only{font-size:clamp(11px,3vw,14px)}
+}
+</style>
