@@ -672,6 +672,7 @@ body{background:var(--bg)}
     <span class="metric" id="timebox" style="display:none"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span class="metric-copy"><span class="metric-label">Time</span><b id="time">0.0s</b></span></span>
   </div>
   <nav class="hb" aria-label="Main navigation">
+    <button id="sprintBtn" aria-pressed="false">Sprint</button>
     <button id="trainBtn" aria-pressed="false">Training</button>
     <button id="statBtn">Stats</button>
     <button id="langBtn" aria-label="Change language" title="Change language">EN</button>
@@ -690,6 +691,22 @@ body{background:var(--bg)}
   <div id="wheel"><div id="mid"></div></div>
   <div class="btnrow"><button id="nextBtn">Next</button><button id="whyBtn" aria-label="Explain the calculation">?</button></div>
 </main>
+
+<section id="sprint">
+  <h2>Sprint</h2>
+  <div class="spopts">
+    <button class="spopt on" data-m="q10"><b>10 questions</b><span id="spB10"></span></button>
+    <button class="spopt" data-m="m1"><b>1 minute</b><span id="spB1"></span></button>
+  </div>
+  <p class="note" id="spRules"></p>
+  <div class="act"><button id="spCancel">Close</button><button id="spStart" class="primary">Start</button></div>
+</section>
+
+<div id="spRes"><div class="box">
+  <div class="mt" id="spTitle"></div>
+  <div id="spBody"></div>
+  <div class="btns"><button id="spClose">Close</button><button id="spRetry" class="primary">Retry</button></div>
+</div></div>
 
 <section id="explain">
   <h2 id="exTitle"></h2>
@@ -768,6 +785,7 @@ body{background:var(--bg)}
   </div>
   <label class="chk"><input id="names" type="checkbox"> Show day names on the wheel</label>
   <label class="chk"><input id="namesOnly" type="checkbox"> Show only day names</label>
+  <label>Wheel style<select id="wheelStyle"><option value="ring">Ring</option><option value="fan">Fan</option></select></label>
   <label class="chk"><input id="timer" type="checkbox"> Show timer</label>
   <label>Backup (stats and timing log)
     <textarea id="bk" rows="3" spellcheck="false" autocapitalize="off" placeholder="Tap Export to get a code, or paste a code here and tap Import"></textarea>
@@ -790,7 +808,7 @@ body{background:var(--bg)}
   var MON_L={en:["January","February","March","April","May","June","July","August","September","October","November","December"],fr:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]};
   var lang="en",DAYS=DAY_L.en,MONTHS=MON_L.en,lastSecs="0.0";
   var FR={"Streak": "Série", "Time": "Temps", "Stats": "Stats", "Settings": "Réglages", "Next": "Suivant", "Close": "Fermer", "Statistics": "Statistiques", "From year": "De l'année", "To year": "À l'année", "Show day names on the wheel": "Afficher les noms des jours sur la roue", "Show only day names": "Afficher uniquement les noms des jours", "Show timer": "Afficher le chronomètre", "Backup (stats and timing log)": "Sauvegarde (stats, temps et réglages)", "Export stats": "Exporter les stats", "Import stats": "Importer les stats", "Google sync (saves to your own Google Drive, browser only)": "Synchro Google (dans votre propre Google Drive, navigateur uniquement)", "Sign in": "Se connecter", "Sign out": "Se déconnecter", "Reset score": "Réinitialiser le score", "Save and play": "Enregistrer et jouer", "Cancel": "Annuler", "Reset": "Réinitialiser", "Import": "Importer", "Day of the week?": "Jour de la semaine ?", "Enter years between 1 and 9999.": "Entrez des années entre 1 et 9999.", "The first year must not be later than the last year.": "La première année ne doit pas être après la dernière.", "Reset your score, streak and timing log? This cannot be undone.": "Réinitialiser votre score, votre série et l'historique des temps ? Cette action est irréversible.", "Replace the stats on this device with the imported ones ({0} answers, {1} timed)?": "Remplacer les stats de cet appareil par celles importées ({0} réponses, {1} chronométrées) ?", "Code copied. Keep it somewhere safe, such as a note to yourself.": "Code copié. Gardez-le en lieu sûr, par exemple dans une note.", "Code ready. Select all and copy it.": "Code prêt. Sélectionnez tout et copiez-le.", "Paste your backup code in the box first.": "Collez d'abord votre code de sauvegarde dans la zone.", "That does not look like a valid backup code.": "Ce code de sauvegarde n'est pas valide.", "Imported.": "Importé.", "Tap Export to get a code, or paste a code here and tap Import": "Appuyez sur Exporter pour obtenir un code, ou collez un code ici puis appuyez sur Importer", "Could not load Google's sign-in script. Check your connection.": "Impossible de charger le script de connexion Google. Vérifiez votre connexion.", "Sign-in failed: {0}": "Échec de la connexion : {0}", "Not signed in ({0}). Tap Sign in in Settings.": "Non connecté ({0}). Appuyez sur Se connecter dans les réglages.", "Syncing...": "Synchronisation...", "Synced at {0}": "Synchronisé à {0}", "Google session expired. Tap Sign in in Settings to reconnect.": "Session Google expirée. Appuyez sur Se connecter dans les réglages.", "Google session expired. Tap Sign in to reconnect.": "Session Google expirée. Appuyez sur Se connecter.", "Google session expired. Reconnecting...": "Session Google expirée. Reconnexion...", "The Google Drive API is not switched on in your Google Cloud project. Enable it under APIs & Services > Library > Google Drive API, wait a minute, then tap Sign in.": "L'API Google Drive n'est pas activée dans votre projet Google Cloud. Activez-la dans APIs & Services > Library > Google Drive API, attendez une minute, puis appuyez sur Se connecter.", "Google refused access (403). Make sure the Drive API is enabled and that you tick the Drive permission box in Google's popup, then tap Sign in.": "Google a refusé l'accès (403). Vérifiez que l'API Drive est activée et cochez la permission Drive dans la fenêtre Google, puis appuyez sur Se connecter.", "Sync failed ({0}). Tap Sign in to try again.": "Échec de la synchronisation ({0}). Appuyez sur Se connecter pour réessayer.", "Google sync needs the page to be opened from http://localhost or a web address, not directly as a file.": "La synchro Google nécessite d'ouvrir la page depuis http://localhost ou une adresse web, pas directement comme fichier.", "Signed out. Your data stays in your Drive and on this device.": "Déconnecté. Vos données restent dans votre Drive et sur cet appareil.", "No correct timed answers yet. Turn on the timer in Settings and your answer times will be logged here.": "Aucune bonne réponse chronométrée pour l'instant. Activez le chronomètre dans les réglages pour enregistrer vos temps ici.", "Correct answers": "Bonnes réponses", "Average time": "Temps moyen", "Fastest": "Plus rapide", "Total time": "Temps total", "Total, all solves": "Total, toutes les réponses", "Best streak": "Meilleure série", "Answer time per correct answer": "Temps par bonne réponse", "Answer time per timed solve": "Temps par réponse chronométrée", "Show all timed solves, wrong ones too": "Afficher toutes les réponses chronométrées, même fausses", "Main line: average of the last 10 correct answers. Blue line: average of the last 10 solves, wrong ones included. Red dots are wrong answers. Zoom only changes the horizontal scale.": "Ligne principale : moyenne des 10 dernières bonnes réponses. Ligne bleue : moyenne des 10 dernières réponses, fausses comprises. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale.", "Correct timed answers only. The line is the average of the last 10. Zoom only changes the horizontal scale.": "Bonnes réponses chronométrées uniquement. La ligne est la moyenne des 10 dernières. Le zoom ne change que l'échelle horizontale.", "older": "ancien", "latest": "récent", "All timed solves": "Toutes les réponses chronométrées", "Average (of 10)": "Moyenne (sur 10)", "Average (of 25)": "Moyenne (sur 25)", "Status": "Statut", "Correct": "Correct", "Failed": "Raté", "<b>Century anchor.</b> The century is {0}. Anchor = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.": "<b>Jour d'ancrage du siècle.</b> Le siècle est {0}. Ancrage = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.", "<b>Last two digits.</b> {0}{1}.": "<b>Deux derniers chiffres.</b> {0}{1}.", " (from {0})": " (de {0})", "<b>Odd + 11.</b> ": "<b>Impair + 11.</b> ", "{0} is odd, so add 11: {0} + 11 = {1}": "{0} est impair, on ajoute 11 : {0} + 11 = {1}", "{0} is even, so it stays {0}": "{0} est pair, il reste {0}", "<b>Halve it.</b> ": "<b>Divisez par 2.</b> ", "<b>Odd + 11 again.</b> ": "<b>Impair + 11 encore.</b> ", "<b>Mod 7 and flip.</b> ": "<b>Modulo 7, puis 7 moins le reste.</b> ", "{0} mod 7 = {1}, then 7 − {1} = {2}": "{0} mod 7 = {1}, puis 7 − {1} = {2}", " (which is 0 mod 7)": " (soit 0 mod 7)", ". The shift is {0}.": ". Le décalage est {0}.", "<b>Doomsday of {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.": "<b>Doomsday de {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.", "<b>Doomsday date in {0}.</b> It is the {1}{2}.": "<b>Date Doomsday en {0}.</b> C'est le {1}{2}.", "{0} is a leap year": "{0} est bissextile", "{0} is not a leap year": "{0} n'est pas bissextile", "{0} {1} is a {2} in {3}.": "Le {1} {0} {3} est un {2}.", "<b>Distance to the {0}.</b> {1} − {2} = {3}{4}.": "<b>Écart jusqu'au {0}.</b> {1} − {2} = {3}{4}.", ", and {0} mod 7 = {1}": ", et {0} mod 7 = {1}", "<b>Count from the doomsday.</b> {0} + {1} = {2}{3}.": "<b>Comptez depuis le Doomsday.</b> {0} + {1} = {2}{3}.", "Answer: {0} = {1}": "Réponse : {0} = {1}"};
-  Object.assign(FR,{"Leap year":"Année bissextile","Not a leap year":"Année non bissextile","Doomsday":"Doomsday","Same weekday":"Même jour de la semaine","Your date":"Votre date","Find the day of a date":"Trouver le jour d'une date","Explain":"Expliquer","Day":"Jour","Year":"Année","That date does not exist.":"Cette date n'existe pas.","Enter a day and a year.":"Entrez un jour et une année.","Average of {0}":"Moyenne sur {0}","Dashed: wrong answers included":"Pointillés : mauvaises réponses incluses","Correct answer":"Bonne réponse","Wrong answer":"Mauvaise réponse","Zoom only changes the horizontal scale.":"Le zoom ne change que l'échelle horizontale.","Chart options":"Options du graphique","Show average of {0}":"Afficher la moyenne sur {0}","Blue and dashed lines include wrong answers. Red dots are wrong answers. Zoom only changes the horizontal scale.":"Les lignes bleues et en pointillés incluent les mauvaises réponses. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale.","Correct timed answers only. Zoom only changes the horizontal scale.":"Bonnes réponses chronométrées uniquement. Le zoom ne change que l'échelle horizontale.","Hide data points":"Masquer les points","Show average of 25":"Afficher la moyenne sur 25","Amber line: average of the last 25.":"Ligne ambre : moyenne des 25 dernières.","Amber line: average of the last 25 (dashed: wrong ones included).":"Ligne ambre : moyenne des 25 dernières (pointillés : fausses comprises).","Months":"Mois","Months: {0} selected":"Mois : {0} sélectionné(s)","Months to train":"Mois à travailler","Check all":"Tout cocher","Uncheck all":"Tout décocher","Done":"Terminé","leap years only":"années bissextiles uniquement","Select at least one month.":"Sélectionnez au moins un mois.","There are no leap years in this year range.":"Il n'y a aucune année bissextile dans cette plage d'années."});
+  Object.assign(FR,{"10 questions": "10 questions", "1 minute": "1 minute", "Start": "Démarrer", "Best time: {0}": "Meilleur temps : {0}", "Best: {0}": "Meilleur : {0}", "Answer 10 questions as fast as you can. A wrong answer skips to the next question, and that run no longer counts for the high score.": "Répondez à 10 questions le plus vite possible. Une mauvaise réponse passe à la suivante, et la série ne compte plus pour le record.", "Get as many right as you can in 60 seconds. A wrong answer costs 5 seconds.": "Répondez juste le plus de fois possible en 60 secondes. Une mauvaise réponse coûte 5 secondes.", "Quit the sprint?": "Quitter le sprint ?", "Quit": "Quitter", "Retry": "Rejouer", "New high score!": "Nouveau record !", "Run not counted": "Série non comptée", "{0}/10 correct in {1}": "{0}/10 bonnes réponses en {1}", "correct answers": "bonnes réponses", "Wrong answers don't count toward the high score.": "Les mauvaises réponses ne comptent pas pour le record.", "10-question sprint": "Sprint de 10 questions", "1-minute sprint": "Sprint d'une minute","Fan":"En éventail","Wheel style":"Style de la roue","Circles":"Cercles","Ring":"Anneau","Leap year":"Année bissextile","Not a leap year":"Année non bissextile","Doomsday":"Doomsday","Same weekday":"Même jour de la semaine","Your date":"Votre date","Find the day of a date":"Trouver le jour d'une date","Explain":"Expliquer","Day":"Jour","Year":"Année","That date does not exist.":"Cette date n'existe pas.","Enter a day and a year.":"Entrez un jour et une année.","Average of {0}":"Moyenne sur {0}","Dashed: wrong answers included":"Pointillés : mauvaises réponses incluses","Correct answer":"Bonne réponse","Wrong answer":"Mauvaise réponse","Zoom only changes the horizontal scale.":"Le zoom ne change que l'échelle horizontale.","Chart options":"Options du graphique","Show average of {0}":"Afficher la moyenne sur {0}","Blue and dashed lines include wrong answers. Red dots are wrong answers. Zoom only changes the horizontal scale.":"Les lignes bleues et en pointillés incluent les mauvaises réponses. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale.","Correct timed answers only. Zoom only changes the horizontal scale.":"Bonnes réponses chronométrées uniquement. Le zoom ne change que l'échelle horizontale.","Hide data points":"Masquer les points","Show average of 25":"Afficher la moyenne sur 25","Amber line: average of the last 25.":"Ligne ambre : moyenne des 25 dernières.","Amber line: average of the last 25 (dashed: wrong ones included).":"Ligne ambre : moyenne des 25 dernières (pointillés : fausses comprises).","Months":"Mois","Months: {0} selected":"Mois : {0} sélectionné(s)","Months to train":"Mois à travailler","Check all":"Tout cocher","Uncheck all":"Tout décocher","Done":"Terminé","leap years only":"années bissextiles uniquement","Select at least one month.":"Sélectionnez au moins un mois.","There are no leap years in this year range.":"Il n'y a aucune année bissextile dans cette plage d'années."});
   Object.assign(FR,{"Date asked":"Date demandée","Delete":"Supprimer","Delete this time? This cannot be undone.":"Supprimer ce temps ? Cette action est irréversible."});
   Object.assign(FR,{"Training":"Entraînement","Choose date":"Choisir une date"});
   Object.assign(FR,{"Century anchors":"Ancres des siècles","From century block":"À partir du siècle","To century block":"Jusqu’au siècle","Century: {0}":"Siècle : {0}","Century anchor: {0} mod 4 = {1}; (5 × {1} + 2) mod 7 = {2} → {3}":"Ancre du siècle : {0} mod 4 = {1} ; (5 × {1} + 2) mod 7 = {2} → {3}","Closest multiple: {0}":"Multiple le plus proche : {0}","Dates":"Dates","Mod 7":"Mod 7","Distance + mod 7":"Distance + mod 7","Specific year (empty = normal range)":"Année précise (vide = plage normale)","Start training":"Commencer l'entraînement","Stop training":"Arrêter l'entraînement","Result?":"Résultat ?","Enter a year between 1 and 9999.":"Entrez une année entre 1 et 9999.","That year is not a leap year.":"Cette année n'est pas bissextile."});
@@ -808,7 +826,7 @@ body{background:var(--bg)}
   function refreshMain(){
     if(!cur)return;
     if(cur.kind==="date")$("md").textContent=cur.d+" "+MONTHS[cur.m];
-    wheel.querySelectorAll(".n").forEach(function(n){var day=DAYS[+n.dataset.n].slice(0,3);if(n.classList.contains("names-only"))n.textContent=day;else{var sm=n.querySelector("small");if(sm)sm.textContent=day}});
+    wheel.querySelectorAll(".n").forEach(function(n){var day=DAYS[+n.dataset.n].slice(0,3);var nmEl=n.querySelector(".nm");if(nmEl)nmEl.textContent=day;else{var sm=n.querySelector("small");if(sm)sm.textContent=day}});
     if(locked)showResult(lastSecs);else mid.innerHTML=t(cur.kind==="date"?"Day of the week?":"Result?");
   }
   function applyLang(){
@@ -821,15 +839,16 @@ body{background:var(--bg)}
     dsel.innerHTML=MONTHS.map(function(mn,i){return "<option value='"+i+"'>"+mn+"</option>"}).join("");dsel.selectedIndex=dk;
     refreshMain();
   }
-  function cfgPart(){return {hideDots:cfg.hideDots,avgs:cfg.avgs,from:cfg.from,to:cfg.to,names:cfg.names,namesOnly:cfg.namesOnly,timer:cfg.timer,allSolves:cfg.allSolves,lang:cfg.lang}}
+  function cfgPart(){return {hideDots:cfg.hideDots,avgs:cfg.avgs,from:cfg.from,to:cfg.to,names:cfg.names,namesOnly:cfg.namesOnly,wheelStyle:cfg.wheelStyle,timer:cfg.timer,allSolves:cfg.allSolves,lang:cfg.lang}}
   function applyCfg(c){
-    var nm=cfg.names, no=cfg.namesOnly;
-    ["from","to","names","namesOnly","timer","allSolves","lang","hideDots","avgs"].forEach(function(k){if(c&&c[k]!==undefined)cfg[k]=c[k]});
-    setLangVars();if(cfg.names!==nm||cfg.namesOnly!==no)buildWheel();
+    var nm=cfg.names, no=cfg.namesOnly, ws=cfg.wheelStyle;
+    ["from","to","names","namesOnly","wheelStyle","timer","allSolves","lang","hideDots","avgs"].forEach(function(k){if(c&&c[k]!==undefined)cfg[k]=c[k]});
+    cfg.wheelStyle=cfg.wheelStyle==="fan"?"fan":"ring";
+    setLangVars();if(cfg.names!==nm||cfg.namesOnly!==no||cfg.wheelStyle!==ws)buildWheel();
     $("timebox").style.display=cfg.timer?"":"none";applyLang();
   }
-  var cfg={from:1800,to:2199,names:false,namesOnly:false,timer:false,allSolves:false,gOn:false,gOk:false,lang:"en",cfgAt:0,hideDots:false,avgs:[10],train:{mode:"date",year:"",months:[0,1,2,3,4,5,6,7,8,9,10,11]}};
-  var st={right:0,total:0,streak:0,log:[],epoch:0,dev:null,best:0,del:[]};
+  var cfg={from:1800,to:2199,names:false,namesOnly:false,wheelStyle:"ring",timer:false,allSolves:false,gOn:false,gOk:false,lang:"en",cfgAt:0,hideDots:false,avgs:[10],train:{mode:"date",year:"",months:[0,1,2,3,4,5,6,7,8,9,10,11]}};
+  var st={right:0,total:0,streak:0,log:[],epoch:0,dev:null,best:0,del:[],sprint:{q10:null,m1:0}};
   var ME="";
   try{ME=localStorage.getItem("dd_dev")||"";if(!ME){ME=Math.random().toString(36).slice(2,10);localStorage.setItem("dd_dev",ME)}}catch(e){}
   if(!ME)ME=Math.random().toString(36).slice(2,10);
@@ -847,8 +866,10 @@ body{background:var(--bg)}
       var c=JSON.parse(localStorage.getItem("dd_cfg")||"null"); if(c) cfg=Object.assign(cfg,c);
       var s=JSON.parse(localStorage.getItem("dd_st")||"null"); if(s) st=Object.assign(st,s); if(!Array.isArray(st.log)) st.log=[];
       if(!Array.isArray(st.del)) st.del=[];
+      if(!st.sprint||typeof st.sprint!=="object") st.sprint={q10:null,m1:0};
       ensureDev();
     }catch(e){}
+    cfg.wheelStyle=cfg.wheelStyle==="fan"?"fan":"ring";
     if(!Array.isArray(cfg.avgs))cfg.avgs=[10];
     if(cfg.showAo25){if(cfg.avgs.indexOf(25)<0)cfg.avgs.push(25);delete cfg.showAo25}
     setLangVars();
@@ -871,29 +892,52 @@ body{background:var(--bg)}
   }
   function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 
+  function segPoly(i,ro,ri,half){
+    var c=-Math.PI/2+i*2*Math.PI/7,pts=[],k,a,N=10;
+    for(k=0;k<=N;k++){a=c-half+2*half*k/N;pts.push((50+ro*Math.cos(a)).toFixed(2)+"% "+(50+ro*Math.sin(a)).toFixed(2)+"%")}
+    for(k=N;k>=0;k--){a=c-half+2*half*k/N;pts.push((50+ri*Math.cos(a)).toFixed(2)+"% "+(50+ri*Math.sin(a)).toFixed(2)+"%")}
+    return "polygon("+pts.join(",")+")";
+  }
+  var FANPOS={0:2,6:3,1:3,5:4,2:4,4:5,3:5};
   function buildWheel(){
     wheel.querySelectorAll(".n").forEach(function(n){n.remove()});
-    var numericOnly=!!(cfg.training&&cfg.train&&(cfg.train.mode==="mod"||cfg.train.mode==="dist"));
+    var numericOnly=!sprint&&!!(cfg.training&&cfg.train&&(cfg.train.mode==="mod"||cfg.train.mode==="dist"));
+    var fan=cfg.wheelStyle==="fan";
+    wheel.classList.toggle("ring",!fan);wheel.classList.toggle("fan",fan);
     for(var i=0;i<7;i++){
       var a=(i/7)*2*Math.PI-Math.PI/2;
       var b=document.createElement("button");
-      b.className="n"+(!numericOnly&&cfg.namesOnly?" names-only":"");b.dataset.n=i;
-      b.style.left=(50+38*Math.cos(a))+"%";
-      b.style.top=(50+38*Math.sin(a))+"%";
-      b.innerHTML=numericOnly?i:(cfg.namesOnly?DAYS[i].slice(0,3):(i+(cfg.names?"<small>"+DAYS[i].slice(0,3)+"</small>":"")));
+      b.dataset.n=i;
+      if(fan){
+        b.className="n fb";
+        b.style.gridRow=FANPOS[i];
+        b.style.gridColumn=i===0?"1 / -1":((i>=4&&i<=6)?"1":"2");
+        var day=DAYS[i].slice(0,3),nOnly=!numericOnly&&cfg.namesOnly;
+        if(nOnly)b.className+=" names-only";
+        b.innerHTML=nOnly?"<span class='nm'>"+day+"</span>":"<strong>"+i+"</strong>"+((!numericOnly&&cfg.names)?"<small>"+day+"</small>":"");
+      }else{
+        var RO=49.5,RI=24,half=Math.PI/7-0.035,rm=(RO+RI)/2;
+        b.className="n seg";
+        b.style.setProperty("--po",segPoly(i,RO,RI,half));
+        b.style.setProperty("--pi",segPoly(i,RO-0.8,RI+0.8,half-0.02));
+        var day2=DAYS[i].slice(0,3),nOnly2=!numericOnly&&cfg.namesOnly;
+        if(nOnly2)b.className+=" names-only";
+        b.innerHTML="<span class='lab' style='left:"+(50+rm*Math.cos(a)).toFixed(2)+"%;top:"+(50+rm*Math.sin(a)).toFixed(2)+"%'>"+(nOnly2?"<span class='nm'>"+day2+"</span>":i+((!numericOnly&&cfg.names)?"<small>"+day2+"</small>":""))+"</span>";
+      }
       b.addEventListener("click",function(){answer(+this.dataset.n)});
       wheel.appendChild(b);
     }
   }
 
   function updateStats(){
+    if(sprint){spRender();return}
     $("score").textContent=st.right+"/"+st.total;
     $("streak").textContent=st.streak;
   }
 
   function sg(n){return n<0?"\u2212"+(-n):""+n}
   function genQ(){
-    var tr=cfg.training?cfg.train:null,mode=tr?tr.mode:"date";
+    var tr=(cfg.training&&!sprint)?cfg.train:null,mode=tr?tr.mode:"date";
     if(mode==="mod"){var a=rnd(8,66),r=a%7;return {kind:"mod",q:a+" mod 7",w:r,a:a,mult:Math.floor(a/7)*7}}
     if(mode==="dist"){var x=rnd(1,31),z=rnd(1,31),df=x-z,r2=((df%7)+7)%7;return {kind:"dist",x:x,z:z,q:x+" \u2212 "+z+" mod 7",w:r2,f:sg(df)+" = "+sg(Math.floor(df/7))+" \u00d7 7 + "+r2,
       e:x+" \u2212 "+z+" = "+sg(df)+" mod 7 = "+sg(df%7||0)+(df%7<0?" + 7 = "+r2:"")}}
@@ -917,6 +961,7 @@ body{background:var(--bg)}
     $("nextBtn").style.visibility="hidden";$("whyBtn").style.display="none";
     wheel.classList.remove("locked");locked=false;
     t0=performance.now();clearInterval(timer);
+    if(sprint){spResume();return}
     $("timebox").style.display=cfg.timer?"":"none";
     if(cfg.timer) timer=setInterval(function(){$("time").textContent=((performance.now()-t0)/1000).toFixed(1)+"s"},100);
   }
@@ -935,8 +980,111 @@ body{background:var(--bg)}
     mid.innerHTML=(cur.kind==="century"?"<strong>"+DAYS[cur.w]+"</strong>":"<strong>"+cur.w+"</strong>")+(cur.kind==="date"?"<span class=dn>"+DAYS[cur.w]+"</span>":"<span class='dn f'>"+calcLines().map(function(l){return "<div>"+l+"</div>"}).join("")+"</span>")+(cfg.timer?"<span class=tm>"+secs+"s</span>":"");
   }
 
+  // ---- Sprint: 10 questions (best total time, clean runs only) or 1 minute (most correct, wrong = -5s) ----
+  var sprint=null,spIv=null,spMode="q10";
+  function spMerge(a,b){
+    a=a||{};b=b||{};
+    var q=[a.q10,b.q10].filter(function(x){return typeof x==="number"});
+    return {q10:q.length?Math.min.apply(null,q):null,m1:Math.max(+a.m1||0,+b.m1||0)};
+  }
+  function spFmt(ms){var x=(ms/1000).toFixed(2)+"s";return lang==="fr"?x.replace(".",","):x}
+  function spElapsed(){var now=performance.now();return now-sprint.start-sprint.idle-(sprint.pauseAt?now-sprint.pauseAt:0)}
+  function spLeft(){return 60000-spElapsed()-sprint.penalty}
+  function spClock(){
+    if(!sprint)return;
+    $("time").textContent=(sprint.mode==="q10"?spElapsed()/1000:Math.max(0,spLeft())/1000).toFixed(1)+"s";
+  }
+  function spRender(){
+    if(!sprint)return;
+    $("score").textContent=sprint.mode==="q10"?sprint.right+"/10":String(sprint.right);
+    spClock();
+  }
+  function spUi(on){
+    $("streak").closest(".metric").style.display=on?"none":"";
+    $("sprintBtn").classList.toggle("on",on);$("sprintBtn").setAttribute("aria-pressed",on?"true":"false");
+    ["trainBtn","statBtn","gear","langBtn","calcBtn"].forEach(function(id){var b=$(id);if(b)b.disabled=on});
+    if(on)$("timebox").style.display="";
+  }
+  function spResume(){
+    if(sprint.pauseAt){sprint.idle+=performance.now()-sprint.pauseAt;sprint.pauseAt=0}
+    $("nextBtn").style.visibility="hidden";$("whyBtn").style.display="none";
+  }
+  function spStart(mode){
+    sprint={mode:mode,asked:0,right:0,clean:true,penalty:0,idle:0,pauseAt:0,start:performance.now(),ended:false};
+    $("sprint").classList.remove("open");$("spRes").classList.remove("open");
+    spUi(true);clearInterval(spIv);buildWheel();
+    next();sprint.start=performance.now();sprint.idle=0;
+    spRender();spIv=setInterval(spTick,100);
+  }
+  function spTick(){
+    if(!sprint||sprint.ended)return;
+    spClock();
+    if(sprint.mode==="m1"&&!sprint.pauseAt&&spLeft()<=0)spEnd();
+  }
+  function spAnswer(n){
+    if(sprint.ended)return;
+    locked=true;wheel.classList.add("locked");
+    var btns=wheel.querySelectorAll(".n"),ok=(n===cur.w);
+    btns[n].classList.add(ok?"ok":"bad");if(!ok)btns[cur.w].classList.add("ok");
+    sprint.asked++;
+    if(ok)sprint.right++;else{sprint.clean=false;if(sprint.mode==="m1")sprint.penalty+=5000}
+    sprint.final=spElapsed();sprint.pauseAt=performance.now();   // the clock rests while the colour flashes
+    spRender();
+    if((sprint.mode==="q10"&&sprint.asked>=10)||(sprint.mode==="m1"&&spLeft()<=0)){spEnd();return}
+    setTimeout(function(){if(sprint&&!sprint.ended)next()},ok?150:420);
+  }
+  function spEnd(){
+    if(!sprint||sprint.ended)return;
+    sprint.ended=true;clearInterval(spIv);
+    var m=sprint.mode,best=st.sprint,isBest=false,body="",title;
+    if(m==="q10"){
+      var tm=sprint.final;if(typeof tm!=="number")tm=spElapsed();
+      var okRun=sprint.clean&&sprint.right===10;
+      title=t("10-question sprint");
+      if(okRun){
+        isBest=(best.q10===null||tm<best.q10);if(isBest)best.q10=Math.round(tm);
+        body="<div class='spbig'>"+spFmt(tm)+"</div>";
+      }else{
+        body="<div class='spbig'>"+t("Run not counted")+"</div><p class='note'>"+t("{0}/10 correct in {1}",sprint.right,spFmt(tm))+"</p><p class='note'>"+t("Wrong answers don't count toward the high score.")+"</p>";
+      }
+      body+="<p class='note'>"+t("Best time: {0}",best.q10===null?"–":spFmt(best.q10))+"</p>";
+    }else{
+      title=t("1-minute sprint");
+      isBest=sprint.right>(best.m1||0);if(isBest)best.m1=sprint.right;
+      body="<div class='spbig'>"+sprint.right+"</div><p class='note'>"+t("correct answers")+"</p><p class='note'>"+t("Best: {0}",best.m1||"–")+"</p>";
+    }
+    if(isBest)body="<div class='spnew'>"+t("New high score!")+"</div>"+body;
+    $("spTitle").textContent=title;$("spBody").innerHTML=body;$("spRes").classList.add("open");
+    if(isBest){st.sprint=best;save()}
+    spRender();
+  }
+  function spLeave(){
+    clearInterval(spIv);sprint=null;spUi(false);
+    $("spRes").classList.remove("open");
+    updateStats();$("timebox").style.display=cfg.timer?"":"none";
+    buildWheel();next();
+  }
+  function spOpen(){
+    if(sprint&&!sprint.ended){ask(t("Quit the sprint?"),t("Quit"),spLeave);return}
+    $("spB10").textContent=t("Best time: {0}",st.sprint.q10===null?"–":spFmt(st.sprint.q10));
+    $("spB1").textContent=t("Best: {0}",st.sprint.m1?st.sprint.m1:"–");
+    spPick(spMode);$("sprint").classList.add("open");
+  }
+  function spPick(m){
+    spMode=m;
+    [].forEach.call(document.querySelectorAll(".spopt"),function(b){b.classList.toggle("on",b.getAttribute("data-m")===m)});
+    $("spRules").textContent=t(m==="q10"?"Answer 10 questions as fast as you can. A wrong answer skips to the next question, and that run no longer counts for the high score.":"Get as many right as you can in 60 seconds. A wrong answer costs 5 seconds.");
+  }
+  $("sprintBtn").onclick=spOpen;
+  [].forEach.call(document.querySelectorAll(".spopt"),function(b){b.onclick=function(){spPick(this.getAttribute("data-m"))}});
+  $("spStart").onclick=function(){spStart(spMode)};
+  $("spCancel").onclick=function(){$("sprint").classList.remove("open")};
+  $("spClose").onclick=spLeave;
+  $("spRetry").onclick=function(){var m=sprint?sprint.mode:spMode;spLeave();spStart(m)};
+
   function answer(n){
     if(locked||!cur)return;
+    if(sprint){spAnswer(n);return}
     locked=true;wheel.classList.add("locked");clearInterval(timer);
     var secs=((performance.now()-t0)/1000).toFixed(1);
     $("time").textContent=secs+"s";
@@ -1090,7 +1238,7 @@ body{background:var(--bg)}
   function gMerge(rm){
     var le=st.epoch||0,re=+rm.e||0,rdev=(rm.dev&&typeof rm.dev==="object")?rm.dev:{};
     if(re>le){
-      st={right:0,total:0,streak:0,log:gClean(rm.l),epoch:re,dev:rdev,best:+rm.b||0,del:Array.isArray(rm.d)?rm.d:[]};
+      st={right:0,total:0,streak:0,log:gClean(rm.l),epoch:re,dev:rdev,best:+rm.b||0,del:Array.isArray(rm.d)?rm.d:[],sprint:spMerge(null,rm.sp)};
       ensureDev();
     }else if(re===le){
       var seen={},add=[];
@@ -1099,7 +1247,7 @@ body{background:var(--bg)}
       var out=st.log.concat(add);
       out.sort(function(a,b){return a[0]-b[0]});
       if(out.length>10000)out=out.slice(-10000);
-      st.log=out;st.best=Math.max(st.best||0,+rm.b||0);
+      st.log=out;st.best=Math.max(st.best||0,+rm.b||0);st.sprint=spMerge(st.sprint,rm.sp);
       var dk={};(st.del||[]).concat(Array.isArray(rm.d)?rm.d:[]).forEach(function(k){dk[k]=1});
       st.del=Object.keys(dk).slice(-3000);
       st.log=st.log.filter(function(x){return !dk[x[0]+"_"+x[1]+"_"+x[2]]});
@@ -1124,7 +1272,7 @@ body{background:var(--bg)}
       }
       try{localStorage.setItem("dd_st",JSON.stringify(st))}catch(e){}
       updateStats();
-      var data=JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,dev:st.dev,b:st.best||0,c:cfgPart(),ca:cfg.cfgAt||0,d:st.del||[]});
+      var data=JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,dev:st.dev,b:st.best||0,c:cfgPart(),ca:cfg.cfgAt||0,d:st.del||[],sp:st.sprint});
       if(id){
         await gCall(GAPI+"/upload/drive/v3/files/"+id+"?uploadType=media","PATCH",data,"application/json");
       }else{
@@ -1168,7 +1316,7 @@ body{background:var(--bg)}
   // settings
   function openSettings(){
     $("from").value=cfg.from;$("to").value=cfg.to;
-    $("names").checked=cfg.names;$("namesOnly").checked=!!cfg.namesOnly;$("timer").checked=cfg.timer;
+    $("names").checked=cfg.names;$("namesOnly").checked=!!cfg.namesOnly;$("wheelStyle").value=cfg.wheelStyle==="fan"?"fan":"ring";$("timer").checked=cfg.timer;
     $("err").textContent=t("");$("settings").classList.add("open");
   }
   var pend=[];
@@ -1190,16 +1338,16 @@ body{background:var(--bg)}
   $("monAll").onclick=function(){pend=pend.length===14?[]:[0,1,2,3,4,5,6,7,8,9,10,11,12,13];renderMon()};
   $("monDone").onclick=function(){$("monPop").classList.remove("open");updMonBtn()};
   $("gear").onclick=openSettings;
+  $("names").onchange=function(){if(this.checked){$("namesOnly").checked=false}};
+  $("namesOnly").onchange=function(){if(this.checked){$("names").checked=false}};
   document.querySelectorAll(".presets button").forEach(function(b){
     b.onclick=function(){var r=b.dataset.r.split(",");$("from").value=r[0];$("to").value=r[1]};
   });
-  $("names").onchange=function(){if(this.checked){$("namesOnly").checked=false}};
-  $("namesOnly").onchange=function(){if(this.checked){$("names").checked=false}};
   $("save").onclick=function(){
     var f=parseInt($("from").value,10),ty=parseInt($("to").value,10);
     if(isNaN(f)||isNaN(ty)||f<1||ty>9999){$("err").textContent=t("Enter years between 1 and 9999.");return}
     if(f>ty){$("err").textContent=t("The first year must not be later than the last year.");return}
-    cfg.from=f;cfg.to=ty;cfg.cfgAt=Date.now();cfg.names=$("names").checked&&!$("namesOnly").checked;cfg.namesOnly=$("namesOnly").checked;cfg.timer=$("timer").checked;
+    cfg.from=f;cfg.to=ty;cfg.cfgAt=Date.now();cfg.names=$("names").checked&&!$("namesOnly").checked;cfg.namesOnly=$("namesOnly").checked;cfg.wheelStyle=$("wheelStyle").value==="fan"?"fan":"ring";cfg.timer=$("timer").checked;
     save();buildWheel();$("settings").classList.remove("open");next();
   };
   
@@ -1210,7 +1358,7 @@ body{background:var(--bg)}
   $("cfYes").onclick=function(){var f=onYes;onYes=null;$("confirm").classList.remove("open");if(f)f()};
   $("reset").onclick=function(){
     ask(t("Reset your score, streak and timing log? This cannot be undone."),t("Reset"),function(){
-      st={right:0,total:0,streak:0,log:[],epoch:Math.floor(Date.now()/1000),dev:null,best:0,del:[]};ensureDev();save();updateStats();
+      st={right:0,total:0,streak:0,log:[],epoch:Math.floor(Date.now()/1000),dev:null,best:0,del:[],sprint:st.sprint};ensureDev();save();updateStats();
     });
   };
 
@@ -1218,7 +1366,7 @@ body{background:var(--bg)}
   function bkMsg(t){$("bkmsg").textContent=t}
   $("exp").onclick=function(){
     var ta=$("bk");
-    ta.value="DDT1:"+btoa(JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,b:st.best||0,c:cfgPart()}));
+    ta.value="DDT1:"+btoa(JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,b:st.best||0,c:cfgPart(),sp:st.sprint}));
     ta.focus();ta.select();
     var ok=false;try{ok=document.execCommand("copy")}catch(e){}
     bkMsg(t(ok?"Code copied. Keep it somewhere safe, such as a note to yourself.":"Code ready. Select all and copy it."));
@@ -1234,7 +1382,7 @@ body{background:var(--bg)}
     var L=d.l.filter(function(x){return Array.isArray(x)&&x.length>=3&&typeof x[0]==="number"&&typeof x[1]==="number"});
     ask(t("Replace the stats on this device with the imported ones ({0} answers, {1} timed)?",d.t,L.length),t("Import"),function(){
       if(d.c){applyCfg(d.c);cfg.cfgAt=Date.now()}
-      st={right:d.r,total:d.t,streak:+d.s||0,log:L,epoch:Math.floor(Date.now()/1000),dev:null,best:+d.b||0,del:[]};ensureDev();save();updateStats();bkMsg(t("Imported."));
+      st={right:d.r,total:d.t,streak:+d.s||0,log:L,epoch:Math.floor(Date.now()/1000),dev:null,best:+d.b||0,del:[],sprint:(d.sp&&typeof d.sp==="object")?d.sp:{q10:null,m1:0}};ensureDev();save();updateStats();bkMsg(t("Imported."));
     });
   };
 
@@ -1505,7 +1653,7 @@ body{background:var(--bg)}
 
   $("nextBtn").onclick=next;
   document.addEventListener("keydown",function(e){
-    if(["settings","explain","stats","confirm","trPop","dtPop"].some(function(i){return $(i).classList.contains("open")}))return;
+    if(["settings","explain","stats","confirm","trPop","dtPop","sprint","spRes"].some(function(i){return $(i).classList.contains("open")}))return;
     if(e.key==="Enter"&&locked){next();return}
     if(e.key>="0"&&e.key<="6")answer(+e.key);
   });
@@ -1577,4 +1725,74 @@ body{background:var(--bg)}
 @media(max-width:600px){
   #wheel .n.names-only{font-size:clamp(11px,3vw,14px)}
 }
+</style>
+
+<style>
+/* Ring wheel: seven annular segments, same palette as the rest of the site */
+#wheel.ring{background:none!important;border:none!important;box-shadow:none!important}
+#wheel.ring .n.seg{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;border:none;border-radius:0;box-shadow:none;display:block;
+  background:rgba(206,120,69,.8);clip-path:var(--po);transition:filter .15s;font-size:clamp(26px,5.2vw,38px)}
+#wheel.ring .n.seg::before{content:"";position:absolute;inset:0;background:#241c16;clip-path:var(--pi);transition:background .18s}
+#wheel.ring .n.seg:hover{transform:none;box-shadow:none;border:none;filter:brightness(1.12)}
+#wheel.ring .n.seg:hover::before{background:#33261d}
+#wheel.ring .n.seg:active{transform:none}
+#wheel.ring .n.seg.ok{background:var(--ok);box-shadow:none}
+#wheel.ring .n.seg.ok::before{background:var(--ok)}
+#wheel.ring .n.seg.bad{background:var(--bad);box-shadow:none}
+#wheel.ring .n.seg.bad::before{background:var(--bad)}
+#wheel.ring .lab{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1;pointer-events:none;z-index:1}
+#wheel.ring .lab small{margin-top:0}
+#wheelStyle{font:inherit;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+</style>
+
+<style>
+/* Fan layout: 0 on top, then 6|1, 5|2, 4|3 as rounded buttons, result shown above */
+#wheel.fan{width:max(var(--w),260px);height:auto;border-radius:0;background:none!important;border:none!important;box-shadow:none!important;overflow:visible;
+  display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#wheel.fan #mid{position:static;inset:auto;grid-row:1;grid-column:1 / -1;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:2px}
+#wheel.fan .n.fb{position:relative;left:auto;top:auto;width:auto;height:clamp(46px,7vh,60px);margin:0;padding:0;border-radius:14px;
+  border:1px solid rgba(206,120,69,.82);background:#211a15;color:var(--ink);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px;
+  box-shadow:inset 0 1px rgba(255,255,255,.045),0 4px 14px rgba(0,0,0,.12);font-size:clamp(24px,6.5vw,30px);transform:none}
+#wheel.fan .n.fb small{margin:0;font-size:12px;letter-spacing:.03em;color:#e4d7c8}
+#wheel.fan .n.fb:hover{transform:none;border-color:var(--accent-bright);background:#2a2019;box-shadow:0 0 22px rgba(206,120,69,.15)}
+#wheel.fan .n.fb:active{transform:scale(.98)}
+#wheel.fan .n.fb.ok{background:var(--ok);border-color:var(--ok);color:#10251b;box-shadow:0 0 28px rgba(104,201,154,.19)}
+#wheel.fan .n.fb.bad{background:var(--bad);border-color:var(--bad);color:#321713;box-shadow:0 0 28px rgba(237,128,109,.17)}
+#wheel.fan .n.fb.ok small,#wheel.fan .n.fb.bad small{color:inherit}
+</style>
+
+<style>
+/* day-name-only labels inside the ring / fan */
+#wheel.ring .lab .nm{font-size:clamp(14px,2.6vw,18px);font-weight:650;letter-spacing:.015em;white-space:nowrap}
+#wheel.fan .n.fb .nm{font-size:clamp(16px,4.4vw,20px);font-weight:650;white-space:nowrap}
+</style>
+
+<style>
+/* Sprint */
+.topbar #sprintBtn{min-height:40px;padding:8px 14px;border:1px solid rgba(170,157,142,.17);border-radius:999px;background:rgba(255,255,255,.018);color:var(--ink);font-family:inherit;font-size:13px;font-weight:550;letter-spacing:.01em;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.topbar #sprintBtn.on{background:var(--accent);border-color:var(--accent);color:#1b1510;box-shadow:0 5px 18px rgba(206,120,69,.2)}
+.topbar #sprintBtn:hover{border-color:rgba(212,122,62,.55);background:rgba(212,122,62,.08)}
+.topbar #sprintBtn.on:hover{background:var(--accent);border-color:var(--accent)}
+.topbar .hb button:disabled{opacity:.38;pointer-events:none}
+@media(max-width:600px){.topbar #sprintBtn{min-height:36px;padding:7px 11px;font-size:12px}}
+#sprint{position:fixed;inset:0;z-index:6;background:var(--bg);display:none;flex-direction:column;gap:14px;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 16px);overflow:auto}
+#sprint.open{display:flex}
+#sprint h2{margin:0;font-size:26px}
+.spopts{display:flex;flex-direction:column;gap:12px;width:100%;max-width:520px}
+.spopt{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;cursor:pointer;transition:border-color .18s,background .18s}
+.spopt b{font-size:21px}
+.spopt span{font-size:15px;color:var(--soft)}
+.spopt.on{border-color:#cf7845;background:rgba(206,120,69,.1);box-shadow:0 0 0 1px #cf7845 inset}
+#sprint .note{max-width:520px}
+#sprint .act{max-width:520px;width:100%;margin-top:auto}
+#spRes{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:11}
+#spRes.open{display:flex}
+#spRes .box{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center}
+#spRes .mt{font-size:19px;font-weight:700}
+#spRes .spbig{font-size:44px;font-weight:700;line-height:1.1}
+#spRes .spnew{color:var(--ok);font-weight:700;font-size:18px}
+#spRes .note{margin:0}
+#spRes .btns{display:flex;gap:10px;margin-top:6px}
+#spRes .btns button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-family:inherit}
+#spRes .btns .primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 </style>
