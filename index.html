@@ -929,7 +929,7 @@ body{background:var(--bg)}
   var FANPOS={0:2,6:3,1:3,5:4,2:4,4:5,3:5};
   function buildWheel(){
     wheel.querySelectorAll(".n").forEach(function(n){n.remove()});
-    var numericOnly=!sprint&&!!(cfg.training&&cfg.train&&(cfg.train.mode==="mod"||cfg.train.mode==="dist"));
+    var numericOnly=!sprint&&!!(cfg.training&&cfg.train&&(cfg.train.mode==="mod"||cfg.train.mode==="dist"||cfg.train.mode==="century"));
     var fan=cfg.wheelStyle==="fan";
     wheel.classList.toggle("ring",!fan);wheel.classList.toggle("fan",fan);
     for(var i=0;i<7;i++){
@@ -1005,12 +1005,17 @@ body{background:var(--bg)}
   setInterval(function(){updateDaily()},60000);
 
   function sg(n){return n<0?"\u2212"+(-n):""+n}
+  function centuryRange(tr){
+    var a=tr&&tr.centuryFrom!=null?+tr.centuryFrom:18,b=tr&&tr.centuryTo!=null?+tr.centuryTo:21;
+    if(tr&&tr.cv!==2&&a===0&&b===99){a=18;b=21}
+    return [a,b];
+  }
   function genQ(){
     var tr=(cfg.training&&!sprint)?cfg.train:null,mode=tr?tr.mode:"date";
     if(mode==="mod"){var a=rnd(8,66),r=a%7;return {kind:"mod",q:a+" mod 7",w:r,a:a,mult:Math.floor(a/7)*7}}
     if(mode==="dist"){var x=rnd(1,31),z=rnd(1,31),df=x-z,r2=((df%7)+7)%7;return {kind:"dist",x:x,z:z,q:x+" \u2212 "+z+" mod 7",w:r2,f:sg(df)+" = "+sg(Math.floor(df/7))+" \u00d7 7 + "+r2,
       e:x+" \u2212 "+z+" = "+sg(df)+" mod 7 = "+sg(df%7||0)+(df%7<0?" + 7 = "+r2:"")}}
-    if(mode==="century"){var c0=tr&&tr.centuryFrom!=null?+tr.centuryFrom:0,c1=tr&&tr.centuryTo!=null?+tr.centuryTo:99,c=rnd(c0,c1),cm=c%4,aw=(5*cm+2)%7,span=c===0?"1–99":(c*100)+"–"+(c*100+99);return {kind:"century",c:c,cm:cm,q:t("Century: {0}",span),w:aw}}
+    if(mode==="century"){var cr=centuryRange(tr),c0=cr[0],c1=cr[1],c=rnd(c0,c1),cm=c%4,aw=(5*cm+2)%7,span=c===0?"1–99":(c*100)+"–"+(c*100+99);return {kind:"century",c:c,cm:cm,q:t("Century: {0}",span),w:aw}}
     var want=(tr&&tr.diff&&tr.diff.length&&tr.diff.length<3)?tr.diff:null;
     return genDateQ(tr,want).q;
   }
@@ -1034,7 +1039,7 @@ body{background:var(--bg)}
     cur=genQ();
     if(cur.kind==="date"){$("md").textContent=cur.d+" "+MONTHS[cur.m];$("yr").textContent=("000"+cur.y).slice(-4)}
     else{$("md").textContent=cur.q;$("yr").textContent=""}
-    wheel.classList.toggle("nodays",cur.kind==="mod"||cur.kind==="dist");
+    wheel.classList.toggle("nodays",cur.kind==="mod"||cur.kind==="dist"||cur.kind==="century");
     $("diffTag").className="df";$("diffTag").textContent="";
     wheel.querySelectorAll(".n").forEach(function(n){n.classList.remove("ok","bad")});
     mid.innerHTML=t(cur.kind==="date"?"Day of the week?":"Result?");
@@ -1047,7 +1052,7 @@ body{background:var(--bg)}
   }
 
   function calcLines(){
-    if(cur.kind==="century"){var rem=cur.c%4;return [t("Century anchor: {0} mod 4 = {1}; (5 × {1} + 2) mod 7 = {2} → {3}",cur.c,rem,cur.w,DAYS[cur.w])]}
+    if(cur.kind==="century"){var rem=cur.c%4;return [cur.c+" mod 4 = "+rem,"(5 \u00d7 "+rem+" + 2) mod 7 = "+cur.w,DAYS[cur.w]]}
     var M="\u2212";
     if(cur.kind==="mod")return [t("Closest multiple: {0}",cur.mult),cur.a+" "+M+" "+cur.mult+" = "+cur.w];
     var D=cur.x-cur.z,L=[cur.x+" "+M+" "+cur.z+" = "+sg(D)],R=D;
@@ -1062,7 +1067,7 @@ body{background:var(--bg)}
   }
   function showResult(secs){
     lastSecs=secs;
-    mid.innerHTML=(cur.kind==="century"?"<strong>"+DAYS[cur.w]+"</strong>":"<strong>"+cur.w+"</strong>")+(cur.kind==="date"?"<span class=dn>"+DAYS[cur.w]+"</span>":"<span class='dn f'>"+calcLines().map(function(l){return "<div>"+l+"</div>"}).join("")+"</span>")+(cfg.timer?"<span class=tm>"+secs+"s</span>":"");
+    mid.innerHTML="<strong>"+cur.w+"</strong>"+(cur.kind==="date"?"<span class=dn>"+DAYS[cur.w]+"</span>":"<span class='dn f'>"+calcLines().map(function(l){return "<div>"+l+"</div>"}).join("")+"</span>")+(cfg.timer?"<span class=tm>"+secs+"s</span>":"");
     setDiffTag();
   }
 
@@ -1891,7 +1896,7 @@ body{background:var(--bg)}
   $("trainBtn").onclick=function(){
     var tr=cfg.train||{};initCenturyRange();
     [].forEach.call(document.querySelectorAll("input[name=trmode]"),function(i){i.checked=(i.value===(tr.mode||"date"))});
-    $("trYear").value=tr.year||"";var dsel=tr.diff||["easy","medium","hard"];$("trDEasy").checked=dsel.indexOf("easy")>=0;$("trDMedium").checked=dsel.indexOf("medium")>=0;$("trDHard").checked=dsel.indexOf("hard")>=0;$("trCenturyFrom").value=tr.centuryFrom!=null?tr.centuryFrom:0;$("trCenturyTo").value=tr.centuryTo!=null?tr.centuryTo:99;pend=(tr.months||[0,1,2,3,4,5,6,7,8,9,10,11]).slice();updMonBtn();
+    $("trYear").value=tr.year||"";var dsel=tr.diff||["easy","medium","hard"];$("trDEasy").checked=dsel.indexOf("easy")>=0;$("trDMedium").checked=dsel.indexOf("medium")>=0;$("trDHard").checked=dsel.indexOf("hard")>=0;var crg=centuryRange(tr);$("trCenturyFrom").value=crg[0];$("trCenturyTo").value=crg[1];pend=(tr.months||[0,1,2,3,4,5,6,7,8,9,10,11]).slice();updMonBtn();
     trShow();$("trStop").style.display=cfg.training?"":"none";$("trErr").textContent="";
     $("trPop").classList.add("open");
   };
@@ -1915,7 +1920,7 @@ body{background:var(--bg)}
     }
     var cf=+$("trCenturyFrom").value,ct=+$("trCenturyTo").value;
     if(mode==="century"&&cf>ct){$("trErr").textContent=lang==="fr"?"Le premier siècle doit précéder le dernier.":"The first century block must not be later than the last.";return}
-    cfg.train={mode:mode,year:yv,months:pend.slice(),centuryFrom:cf,centuryTo:ct,diff:dsel2};cfg.training=true;
+    cfg.train={mode:mode,year:yv,months:pend.slice(),centuryFrom:cf,centuryTo:ct,cv:2,diff:dsel2};cfg.training=true;
     save();updTrain();$("trPop").classList.remove("open");buildWheel();next();
   };
   $("langBtn").onclick=function(){cfg.lang=lang==="en"?"fr":"en";cfg.cfgAt=Date.now();save();setLangVars();applyLang()};
