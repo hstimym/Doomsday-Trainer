@@ -691,7 +691,12 @@ body{background:var(--bg)}
     </button>
   </div>
   <div id="wheel"><div id="mid"></div></div>
-  <div class="btnrow"><button id="nextBtn">Next</button><button id="whyBtn" aria-label="Explain the calculation">?</button></div>
+  <div id="monthCalResult" hidden aria-live="polite"></div>
+  <div class="btnrow">
+    <button id="nextBtn">Next</button>
+    <button id="shotBtn" title="Screenshot" aria-label="Screenshot" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.3-2h6l1.3 2h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg></button>
+    <button id="whyBtn" aria-label="Explain the calculation" title="Explain the calculation">?</button>
+  </div>
 </main>
 
 <section id="sprint">
@@ -724,6 +729,14 @@ body{background:var(--bg)}
   </div>
 </section>
 
+<div id="shotPop"><div class="box">
+  <div class="mt">Screenshot</div>
+  <img id="shotImg" alt="">
+  <div class="btns"><button id="shotCopy">Copy image</button><button id="shotSave">Save image</button></div>
+  <p class="note" id="shotMsg"></p>
+  <div class="btns"><button id="shotClose" class="primary">Close</button></div>
+</div></div>
+
 <section id="explain">
   <h2 id="exTitle"></h2>
   <ol id="exSteps"></ol>
@@ -747,16 +760,18 @@ body{background:var(--bg)}
     <label><input type="radio" name="trmode" value="dist"> Distance + mod 7</label>
     <label><input type="radio" name="trmode" value="century"> Century anchors</label>
     <label><input type="radio" name="trmode" value="daynum"> Day ↔ number</label>
+    <label><input type="radio" name="trmode" value="month"> Month Doomsdays</label>
   </div>
   <div id="trDate">
     <label>Specific year (empty = normal range)<input id="trYear" type="number" inputmode="numeric" min="1" max="9999"></label>
-    <div class="tools"><button id="monBtn"></button></div>
     <div class="difrow"><span class="dlbl">Difficulty</span>
       <label class="chk"><input type="checkbox" id="trDEasy" checked> Easy</label>
       <label class="chk"><input type="checkbox" id="trDMedium" checked> Medium</label>
       <label class="chk"><input type="checkbox" id="trDHard" checked> Hard</label>
     </div>
   </div>
+  <div id="trMonths" style="display:none"><div class="tools"><button id="monBtn"></button></div></div>
+  <div id="trMonth" style="display:none"><p class="note">Each question shows four nearby dates. Pick the date that falls on this month's Doomsday sequence (the dates repeat every 7 days). January and February have separate leap-year entries.</p></div>
   <div id="trCentury" style="display:none">
     <div class="row">
       <label>From year<input id="trAFrom" type="number" min="1" max="9999" inputmode="numeric"></label>
@@ -792,7 +807,7 @@ body{background:var(--bg)}
 
 <div id="rowPop"><div class="box">
   <div class="rp" id="rpBody"></div>
-  <div class="btns"><button id="rpDel"></button><button id="rpClose" class="primary"></button></div>
+  <div class="btns"><button id="rpShot"></button><button id="rpDel"></button><button id="rpClose" class="primary"></button></div>
 </div></div>
 
 <section id="settings">
@@ -837,9 +852,10 @@ body{background:var(--bg)}
   var MON_L={en:["January","February","March","April","May","June","July","August","September","October","November","December"],fr:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]};
   var lang="en",DAYS=DAY_L.en,MONTHS=MON_L.en,lastSecs="0.0";
   var FR={"Streak": "Série", "Time": "Temps", "Stats": "Stats", "Settings": "Réglages", "Next": "Suivant", "Close": "Fermer", "Statistics": "Statistiques", "From year": "De l'année", "To year": "À l'année", "Show day names on the wheel": "Afficher les noms des jours sur la roue", "Show only day names": "Afficher uniquement les noms des jours", "Show timer": "Afficher le chronomètre", "Backup (stats and timing log)": "Sauvegarde (stats, temps et réglages)", "Export stats": "Exporter les stats", "Import stats": "Importer les stats", "Google sync (saves to your own Google Drive, browser only)": "Synchro Google (dans votre propre Google Drive, navigateur uniquement)", "Sign in": "Se connecter", "Sign out": "Se déconnecter", "Reset score": "Réinitialiser le score", "Save and play": "Enregistrer et jouer", "Cancel": "Annuler", "Reset": "Réinitialiser", "Import": "Importer", "Day of the week?": "Jour de la semaine ?", "Enter years between 1 and 9999.": "Entrez des années entre 1 et 9999.", "The first year must not be later than the last year.": "La première année ne doit pas être après la dernière.", "Reset your score, streak and timing log? This cannot be undone.": "Réinitialiser votre score, votre série et l'historique des temps ? Cette action est irréversible.", "Replace the stats on this device with the imported ones ({0} answers, {1} timed)?": "Remplacer les stats de cet appareil par celles importées ({0} réponses, {1} chronométrées) ?", "Code copied. Keep it somewhere safe, such as a note to yourself.": "Code copié. Gardez-le en lieu sûr, par exemple dans une note.", "Code ready. Select all and copy it.": "Code prêt. Sélectionnez tout et copiez-le.", "Paste your backup code in the box first.": "Collez d'abord votre code de sauvegarde dans la zone.", "That does not look like a valid backup code.": "Ce code de sauvegarde n'est pas valide.", "Imported.": "Importé.", "Tap Export to get a code, or paste a code here and tap Import": "Appuyez sur Exporter pour obtenir un code, ou collez un code ici puis appuyez sur Importer", "Could not load Google's sign-in script. Check your connection.": "Impossible de charger le script de connexion Google. Vérifiez votre connexion.", "Sign-in failed: {0}": "Échec de la connexion : {0}", "Not signed in ({0}). Tap Sign in in Settings.": "Non connecté ({0}). Appuyez sur Se connecter dans les réglages.", "Syncing...": "Synchronisation...", "Synced at {0}": "Synchronisé à {0}", "Google session expired. Tap Sign in in Settings to reconnect.": "Session Google expirée. Appuyez sur Se connecter dans les réglages.", "Google session expired. Tap Sign in to reconnect.": "Session Google expirée. Appuyez sur Se connecter.", "Google session expired. Reconnecting...": "Session Google expirée. Reconnexion...", "The Google Drive API is not switched on in your Google Cloud project. Enable it under APIs & Services > Library > Google Drive API, wait a minute, then tap Sign in.": "L'API Google Drive n'est pas activée dans votre projet Google Cloud. Activez-la dans APIs & Services > Library > Google Drive API, attendez une minute, puis appuyez sur Se connecter.", "Google refused access (403). Make sure the Drive API is enabled and that you tick the Drive permission box in Google's popup, then tap Sign in.": "Google a refusé l'accès (403). Vérifiez que l'API Drive est activée et cochez la permission Drive dans la fenêtre Google, puis appuyez sur Se connecter.", "Sync failed ({0}). Tap Sign in to try again.": "Échec de la synchronisation ({0}). Appuyez sur Se connecter pour réessayer.", "Google sync needs the page to be opened from http://localhost or a web address, not directly as a file.": "La synchro Google nécessite d'ouvrir la page depuis http://localhost ou une adresse web, pas directement comme fichier.", "Signed out. Your data stays in your Drive and on this device.": "Déconnecté. Vos données restent dans votre Drive et sur cet appareil.", "No correct timed answers yet. Turn on the timer in Settings and your answer times will be logged here.": "Aucune bonne réponse chronométrée pour l'instant. Activez le chronomètre dans les réglages pour enregistrer vos temps ici.", "Correct answers": "Bonnes réponses", "Average time": "Temps moyen", "Fastest": "Plus rapide", "Total time": "Temps total", "Total, all solves": "Total, toutes les réponses", "Best streak": "Meilleure série", "Answer time per correct answer": "Temps par bonne réponse", "Answer time per timed solve": "Temps par réponse chronométrée", "Show all timed solves, wrong ones too": "Afficher toutes les réponses chronométrées, même fausses", "Main line: average of the last 10 correct answers. Blue line: average of the last 10 solves, wrong ones included. Red dots are wrong answers. Zoom only changes the horizontal scale.": "Ligne principale : moyenne des 10 dernières bonnes réponses. Ligne bleue : moyenne des 10 dernières réponses, fausses comprises. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale.", "Correct timed answers only. The line is the average of the last 10. Zoom only changes the horizontal scale.": "Bonnes réponses chronométrées uniquement. La ligne est la moyenne des 10 dernières. Le zoom ne change que l'échelle horizontale.", "older": "ancien", "latest": "récent", "All timed solves": "Toutes les réponses chronométrées", "Average (of 10)": "Moyenne (sur 10)", "Average (of 25)": "Moyenne (sur 25)", "Status": "Statut", "Correct": "Correct", "Failed": "Raté", "<b>Century anchor.</b> The century is {0}. Anchor = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.": "<b>Jour d'ancrage du siècle.</b> Le siècle est {0}. Ancrage = (5 × ({0} mod 4) + 2) mod 7 = (5 × {1} + 2) mod 7 = {2} → <b>{3}</b>.", "<b>Last two digits.</b> {0}{1}.": "<b>Deux derniers chiffres.</b> {0}{1}.", " (from {0})": " (de {0})", "<b>Odd + 11.</b> ": "<b>Impair + 11.</b> ", "{0} is odd, so add 11: {0} + 11 = {1}": "{0} est impair, on ajoute 11 : {0} + 11 = {1}", "{0} is even, so it stays {0}": "{0} est pair, il reste {0}", "<b>Halve it.</b> ": "<b>Divisez par 2.</b> ", "<b>Odd + 11 again.</b> ": "<b>Impair + 11 encore.</b> ", "<b>Mod 7 and flip.</b> ": "<b>Modulo 7, puis 7 moins le reste.</b> ", "{0} mod 7 = {1}, then 7 − {1} = {2}": "{0} mod 7 = {1}, puis 7 − {1} = {2}", " (which is 0 mod 7)": " (soit 0 mod 7)", ". The shift is {0}.": ". Le décalage est {0}.", "<b>Doomsday of {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.": "<b>Doomsday de {0}.</b> {1} + {2} = {3}{4} → <b>{5}</b>.", "<b>Doomsday date in {0}.</b> It is the {1}{2}.": "<b>Date Doomsday en {0}.</b> C'est le {1}{2}.", "{0} is a leap year": "{0} est bissextile", "{0} is not a leap year": "{0} n'est pas bissextile", "{0} {1} is a {2} in {3}.": "Le {1} {0} {3} est un {2}.", "<b>Distance to the {0}.</b> {1} − {2} = {3}{4}.": "<b>Écart jusqu'au {0}.</b> {1} − {2} = {3}{4}.", ", and {0} mod 7 = {1}": ", et {0} mod 7 = {1}", "<b>Count from the doomsday.</b> {0} + {1} = {2}{3}.": "<b>Comptez depuis le Doomsday.</b> {0} + {1} = {2}{3}.", "Answer: {0} = {1}": "Réponse : {0} = {1}"};
-  Object.assign(FR,{"Day ↔ number": "Jour ↔ numéro", "Direction": "Sens", "Number → day": "Numéro → jour", "Day → number": "Jour → numéro", "Both": "Les deux", "Which day?": "Quel jour ?", "Which number?": "Quel numéro ?", "1 training answer": "1 réponse d'entraînement", "{0} training answers": "{0} réponses d'entraînement","Questions cover every century between these two years.":"Les questions couvrent tous les siècles entre ces deux années.","{0}/{1} minute":"{0}/{1} minute","Daily time target": "Objectif de temps quotidien", "Minutes per day": "Minutes par jour", "{0}/{1} minutes": "{0}/{1} minutes","Last months": "Derniers mois", "Calendar year": "Année civile", "Earlier": "Plus tôt", "Later": "Plus tard", "{0} days": "{0} jours", "No streak yet.": "Pas encore de série.","Current streak": "Série actuelle", "Longest streak": "Plus longue série", "No active streak": "Aucune série en cours", "First day: {0}": "Premier jour : {0}", "{0} of 7 days practiced": "{0} jours sur 7", "1 solve": "1 réponse", "1 sprint": "1 sprint", "{0} sprints": "{0} sprints", "No practice": "Aucun entraînement","Difficulty": "Difficulté", "Select at least one difficulty.": "Sélectionnez au moins une difficulté.", "No dates match these filters.": "Aucune date ne correspond à ces filtres.", "History": "Historique", "Current streak (days)": "Série actuelle (jours)", "Longest streak (days)": "Plus longue série (jours)", "Days practiced": "Jours d'entraînement", "Last 7 days": "7 derniers jours", "Practice calendar": "Calendrier d'entraînement", "{0} solves": "{0} réponses", "Less": "Moins", "More": "Plus", "Sprint results": "Résultats de sprint", "No sprint runs yet.": "Aucun sprint pour l'instant.", "not counted": "non comptée", "Lower is better. Green dots are counted runs, hollow red dots had a mistake. The dashed line is your best.": "Plus bas est mieux. Les points verts sont des séries comptées, les points rouges vides contenaient une erreur. La ligne en pointillés est votre record.", "Higher is better. The dashed line is your best.": "Plus haut est mieux. La ligne en pointillés est votre record.", "How it works": "Comment ça marche", "Install app": "Installer l'application", "To install on iPhone: tap Share, then Add to Home Screen.": "Pour installer sur iPhone : touchez Partager, puis « Sur l'écran d'accueil ».", "The idea": "Le principe", "Every year has a doomsday: the weekday on which easy dates such as 4/4, 6/6, 8/8, 10/10 and 12/12 always fall. Find the year's doomsday, then count from the nearest doomsday date to your day.": "Chaque année a un doomsday : le jour de la semaine où tombent toujours des dates faciles comme 4/4, 6/6, 8/8, 10/10 et 12/12. Trouvez le doomsday de l'année, puis comptez depuis la date doomsday la plus proche jusqu'à votre jour.", "1. Century anchor": "1. Ancrage du siècle", "Each century has an anchor weekday: anchor = (5 × (century mod 4) + 2) mod 7.": "Chaque siècle a un jour d'ancrage : ancrage = (5 × (siècle mod 4) + 2) mod 7.", "2. Year shift (odd + 11)": "2. Décalage de l'année (impair + 11)", "Take the last two digits. If the number is odd, add 11. Halve it. If the result is odd, add 11 again. Take it mod 7, then subtract that from 7 (a remainder of 0 stays 0).": "Prenez les deux derniers chiffres. S'ils forment un nombre impair, ajoutez 11. Divisez par 2. Si le résultat est impair, ajoutez encore 11. Prenez le reste mod 7, puis soustrayez-le de 7 (un reste de 0 reste 0).", "3. The year's doomsday": "3. Le doomsday de l'année", "Anchor + shift, mod 7. This is the weekday of every doomsday date that year.": "Ancrage + décalage, mod 7. C'est le jour de la semaine de toutes les dates doomsday de cette année.", "4. Doomsday date of each month": "4. Date doomsday de chaque mois", "{0} ({1} in leap years)": "{0} ({1} les années bissextiles)", "Even months repeat: 4/4, 6/6, 8/8, 10/10, 12/12. For the odd months, think 9-to-5 at the 7-11: 5/9, 9/5, 7/11 and 11/7. March is the 14th. January is the 3rd (4th in a leap year) and February the 28th (29th in a leap year).": "Les mois pairs se répètent : 4/4, 6/6, 8/8, 10/10, 12/12. Pour les mois impairs, pensez « 9 à 5 au 7-11 » : 5/9, 9/5, 7/11 et 11/7. Mars, c'est le 14. Janvier, c'est le 3 (le 4 les années bissextiles) et février le 28 (le 29 les années bissextiles).", "5. Count to your date": "5. Comptez jusqu'à votre date", "Find the distance from the doomsday date to your day, take it mod 7, and add it to the year's doomsday.": "Trouvez l'écart entre la date doomsday et votre jour, prenez-le mod 7 et ajoutez-le au doomsday de l'année.", "Numbering": "Numérotation", "The wheel uses 0 = Sunday, 1 = Monday, up to 6 = Saturday.": "La roue utilise 0 = dimanche, 1 = lundi, jusqu'à 6 = samedi.", "Worked example": "Exemple détaillé", "How difficulty is rated": "Comment la difficulté est évaluée", "Easy, Medium and Hard count the extra work: an odd year (+11), a second +11, January or February (leap-year check), and the distance from the nearest doomsday weekday.": "Facile, Moyen et Difficile comptent le travail en plus : une année impaire (+11), un second +11, janvier ou février (année bissextile ?) et l'écart avec le jour doomsday le plus proche.", "Sprints": "Sprints", "In a question sprint your time only counts if every answer is right. In a time sprint a wrong answer costs 5 seconds.": "Dans un sprint de questions, votre temps ne compte que si toutes les réponses sont justes. Dans un sprint chronométré, une mauvaise réponse coûte 5 secondes.","Questions": "Questions", "{0} questions": "{0} questions", "Best time: {0}": "Meilleur temps : {0}", "{0}-question sprint": "Sprint de {0} questions", "{0}-minute sprint": "Sprint de {0} min", "{0}/{1} correct in {2}": "{0}/{1} bonnes réponses en {2}", "Answer {0} questions as fast as you can. A wrong answer skips to the next question, and that run no longer counts for the high score.": "Répondez à {0} questions le plus vite possible. Une mauvaise réponse passe à la suivante, et la série ne compte plus pour le record.", "Get as many right as you can before the clock runs out ({0} min). A wrong answer costs 5 seconds.": "Répondez juste le plus de fois possible avant la fin du temps ({0} min). Une mauvaise réponse coûte 5 secondes.", "Show difficulty after answering": "Afficher la difficulté après la réponse", "Easy": "Facile", "Medium": "Moyen", "Hard": "Difficile", "Odd year (+11)": "Année impaire (+11)", "Second +11": "Second +11", "Jan/Feb: leap-year check": "Janv./févr. : année bissextile ?", "Leap year": "Année bissextile", "On a doomsday weekday": "Sur un jour doomsday", "1 day from a doomsday": "1 jour d'un doomsday", "{0} days from a doomsday": "{0} jours d'un doomsday","10 questions": "10 questions", "1 minute": "1 minute", "Start": "Démarrer", "Best time: {0}": "Meilleur temps : {0}", "Best: {0}": "Meilleur : {0}", "Answer 10 questions as fast as you can. A wrong answer skips to the next question, and that run no longer counts for the high score.": "Répondez à 10 questions le plus vite possible. Une mauvaise réponse passe à la suivante, et la série ne compte plus pour le record.", "Get as many right as you can in 60 seconds. A wrong answer costs 5 seconds.": "Répondez juste le plus de fois possible en 60 secondes. Une mauvaise réponse coûte 5 secondes.", "Quit the sprint?": "Quitter le sprint ?", "Quit": "Quitter", "Retry": "Rejouer", "New high score!": "Nouveau record !", "Run not counted": "Série non comptée", "{0}/10 correct in {1}": "{0}/10 bonnes réponses en {1}", "correct answers": "bonnes réponses", "Wrong answers don't count toward the high score.": "Les mauvaises réponses ne comptent pas pour le record.", "10-question sprint": "Sprint de 10 questions", "1-minute sprint": "Sprint d'une minute","Fan":"En éventail","Wheel style":"Style de la roue","Circles":"Cercles","Ring":"Anneau","Leap year":"Année bissextile","Not a leap year":"Année non bissextile","Doomsday":"Doomsday","Same weekday":"Même jour de la semaine","Your date":"Votre date","Find the day of a date":"Trouver le jour d'une date","Explain":"Expliquer","Day":"Jour","Year":"Année","That date does not exist.":"Cette date n'existe pas.","Enter a day and a year.":"Entrez un jour et une année.","Average of {0}":"Moyenne sur {0}","Dashed: wrong answers included":"Pointillés : mauvaises réponses incluses","Correct answer":"Bonne réponse","Wrong answer":"Mauvaise réponse","Zoom only changes the horizontal scale.":"Le zoom ne change que l'échelle horizontale.","Chart options":"Options du graphique","Show average of {0}":"Afficher la moyenne sur {0}","Blue and dashed lines include wrong answers. Red dots are wrong answers. Zoom only changes the horizontal scale.":"Les lignes bleues et en pointillés incluent les mauvaises réponses. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale.","Correct timed answers only. Zoom only changes the horizontal scale.":"Bonnes réponses chronométrées uniquement. Le zoom ne change que l'échelle horizontale.","Hide data points":"Masquer les points","Show average of 25":"Afficher la moyenne sur 25","Amber line: average of the last 25.":"Ligne ambre : moyenne des 25 dernières.","Amber line: average of the last 25 (dashed: wrong ones included).":"Ligne ambre : moyenne des 25 dernières (pointillés : fausses comprises).","Months":"Mois","Months: {0} selected":"Mois : {0} sélectionné(s)","Months to train":"Mois à travailler","Check all":"Tout cocher","Uncheck all":"Tout décocher","Done":"Terminé","leap years only":"années bissextiles uniquement","Select at least one month.":"Sélectionnez au moins un mois.","There are no leap years in this year range.":"Il n'y a aucune année bissextile dans cette plage d'années."});
+  Object.assign(FR,{"Could not create the image.":"Impossible de créer l'image.","Screenshot": "Capture d'écran", "Copy image": "Copier l'image", "Save image": "Enregistrer l'image", "Image copied.": "Image copiée.", "Image saved.": "Image enregistrée.", "Saved to Pictures.": "Enregistrée dans Images.", "Could not save the image.": "Impossible d'enregistrer l'image.", "Copy was blocked. Use Save instead.": "Copie bloquée. Utilisez Enregistrer.", "Copying isn't available here. Use Save instead.": "La copie n'est pas disponible ici. Utilisez Enregistrer.","Day ↔ number": "Jour ↔ numéro", "Direction": "Sens", "Number → day": "Numéro → jour", "Day → number": "Jour → numéro", "Both": "Les deux", "Which day?": "Quel jour ?", "Which number?": "Quel numéro ?", "1 training answer": "1 réponse d'entraînement", "{0} training answers": "{0} réponses d'entraînement","Questions cover every century between these two years.":"Les questions couvrent tous les siècles entre ces deux années.","{0}/{1} minute":"{0}/{1} minute","Daily time target": "Objectif de temps quotidien", "Minutes per day": "Minutes par jour", "{0}/{1} minutes": "{0}/{1} minutes","Last months": "Derniers mois", "Calendar year": "Année civile", "Earlier": "Plus tôt", "Later": "Plus tard", "{0} days": "{0} jours", "No streak yet.": "Pas encore de série.","Current streak": "Série actuelle", "Longest streak": "Plus longue série", "No active streak": "Aucune série en cours", "First day: {0}": "Premier jour : {0}", "{0} of 7 days practiced": "{0} jours sur 7", "1 solve": "1 réponse", "1 sprint": "1 sprint", "{0} sprints": "{0} sprints", "No practice": "Aucun entraînement","Difficulty": "Difficulté", "Select at least one difficulty.": "Sélectionnez au moins une difficulté.", "No dates match these filters.": "Aucune date ne correspond à ces filtres.", "History": "Historique", "Current streak (days)": "Série actuelle (jours)", "Longest streak (days)": "Plus longue série (jours)", "Days practiced": "Jours d'entraînement", "Last 7 days": "7 derniers jours", "Practice calendar": "Calendrier d'entraînement", "{0} solves": "{0} réponses", "Less": "Moins", "More": "Plus", "Sprint results": "Résultats de sprint", "No sprint runs yet.": "Aucun sprint pour l'instant.", "not counted": "non comptée", "Lower is better. Green dots are counted runs, hollow red dots had a mistake. The dashed line is your best.": "Plus bas est mieux. Les points verts sont des séries comptées, les points rouges vides contenaient une erreur. La ligne en pointillés est votre record.", "Higher is better. The dashed line is your best.": "Plus haut est mieux. La ligne en pointillés est votre record.", "How it works": "Comment ça marche", "Install app": "Installer l'application", "To install on iPhone: tap Share, then Add to Home Screen.": "Pour installer sur iPhone : touchez Partager, puis « Sur l'écran d'accueil ».", "The idea": "Le principe", "Every year has a doomsday: the weekday on which easy dates such as 4/4, 6/6, 8/8, 10/10 and 12/12 always fall. Find the year's doomsday, then count from the nearest doomsday date to your day.": "Chaque année a un doomsday : le jour de la semaine où tombent toujours des dates faciles comme 4/4, 6/6, 8/8, 10/10 et 12/12. Trouvez le doomsday de l'année, puis comptez depuis la date doomsday la plus proche jusqu'à votre jour.", "1. Century anchor": "1. Ancrage du siècle", "Each century has an anchor weekday: anchor = (5 × (century mod 4) + 2) mod 7.": "Chaque siècle a un jour d'ancrage : ancrage = (5 × (siècle mod 4) + 2) mod 7.", "2. Year shift (odd + 11)": "2. Décalage de l'année (impair + 11)", "Take the last two digits. If the number is odd, add 11. Halve it. If the result is odd, add 11 again. Take it mod 7, then subtract that from 7 (a remainder of 0 stays 0).": "Prenez les deux derniers chiffres. S'ils forment un nombre impair, ajoutez 11. Divisez par 2. Si le résultat est impair, ajoutez encore 11. Prenez le reste mod 7, puis soustrayez-le de 7 (un reste de 0 reste 0).", "3. The year's doomsday": "3. Le doomsday de l'année", "Anchor + shift, mod 7. This is the weekday of every doomsday date that year.": "Ancrage + décalage, mod 7. C'est le jour de la semaine de toutes les dates doomsday de cette année.", "4. Doomsday date of each month": "4. Date doomsday de chaque mois", "{0} ({1} in leap years)": "{0} ({1} les années bissextiles)", "Even months repeat: 4/4, 6/6, 8/8, 10/10, 12/12. For the odd months, think 9-to-5 at the 7-11: 5/9, 9/5, 7/11 and 11/7. March is the 14th. January is the 3rd (4th in a leap year) and February the 28th (29th in a leap year).": "Les mois pairs se répètent : 4/4, 6/6, 8/8, 10/10, 12/12. Pour les mois impairs, pensez « 9 à 5 au 7-11 » : 5/9, 9/5, 7/11 et 11/7. Mars, c'est le 14. Janvier, c'est le 3 (le 4 les années bissextiles) et février le 28 (le 29 les années bissextiles).", "5. Count to your date": "5. Comptez jusqu'à votre date", "Find the distance from the doomsday date to your day, take it mod 7, and add it to the year's doomsday.": "Trouvez l'écart entre la date doomsday et votre jour, prenez-le mod 7 et ajoutez-le au doomsday de l'année.", "Numbering": "Numérotation", "The wheel uses 0 = Sunday, 1 = Monday, up to 6 = Saturday.": "La roue utilise 0 = dimanche, 1 = lundi, jusqu'à 6 = samedi.", "Worked example": "Exemple détaillé", "How difficulty is rated": "Comment la difficulté est évaluée", "Easy, Medium and Hard count the extra work: an odd year (+11), a second +11, January or February (leap-year check), and the distance from the nearest doomsday weekday.": "Facile, Moyen et Difficile comptent le travail en plus : une année impaire (+11), un second +11, janvier ou février (année bissextile ?) et l'écart avec le jour doomsday le plus proche.", "Sprints": "Sprints", "In a question sprint your time only counts if every answer is right. In a time sprint a wrong answer costs 5 seconds.": "Dans un sprint de questions, votre temps ne compte que si toutes les réponses sont justes. Dans un sprint chronométré, une mauvaise réponse coûte 5 secondes.","Questions": "Questions", "{0} questions": "{0} questions", "Best time: {0}": "Meilleur temps : {0}", "{0}-question sprint": "Sprint de {0} questions", "{0}-minute sprint": "Sprint de {0} min", "{0}/{1} correct in {2}": "{0}/{1} bonnes réponses en {2}", "Answer {0} questions as fast as you can. A wrong answer skips to the next question, and that run no longer counts for the high score.": "Répondez à {0} questions le plus vite possible. Une mauvaise réponse passe à la suivante, et la série ne compte plus pour le record.", "Get as many right as you can before the clock runs out ({0} min). A wrong answer costs 5 seconds.": "Répondez juste le plus de fois possible avant la fin du temps ({0} min). Une mauvaise réponse coûte 5 secondes.", "Show difficulty after answering": "Afficher la difficulté après la réponse", "Easy": "Facile", "Medium": "Moyen", "Hard": "Difficile", "Odd year (+11)": "Année impaire (+11)", "Second +11": "Second +11", "Jan/Feb: leap-year check": "Janv./févr. : année bissextile ?", "Leap year": "Année bissextile", "On a doomsday weekday": "Sur un jour doomsday", "1 day from a doomsday": "1 jour d'un doomsday", "{0} days from a doomsday": "{0} jours d'un doomsday","10 questions": "10 questions", "1 minute": "1 minute", "Start": "Démarrer", "Best time: {0}": "Meilleur temps : {0}", "Best: {0}": "Meilleur : {0}", "Answer 10 questions as fast as you can. A wrong answer skips to the next question, and that run no longer counts for the high score.": "Répondez à 10 questions le plus vite possible. Une mauvaise réponse passe à la suivante, et la série ne compte plus pour le record.", "Get as many right as you can in 60 seconds. A wrong answer costs 5 seconds.": "Répondez juste le plus de fois possible en 60 secondes. Une mauvaise réponse coûte 5 secondes.", "Quit the sprint?": "Quitter le sprint ?", "Quit": "Quitter", "Retry": "Rejouer", "New high score!": "Nouveau record !", "Run not counted": "Série non comptée", "{0}/10 correct in {1}": "{0}/10 bonnes réponses en {1}", "correct answers": "bonnes réponses", "Wrong answers don't count toward the high score.": "Les mauvaises réponses ne comptent pas pour le record.", "10-question sprint": "Sprint de 10 questions", "1-minute sprint": "Sprint d'une minute","Fan":"En éventail","Wheel style":"Style de la roue","Circles":"Cercles","Ring":"Anneau","Leap year":"Année bissextile","Not a leap year":"Année non bissextile","Doomsday":"Doomsday","Same weekday":"Même jour de la semaine","Your date":"Votre date","Find the day of a date":"Trouver le jour d'une date","Explain":"Expliquer","Day":"Jour","Year":"Année","That date does not exist.":"Cette date n'existe pas.","Enter a day and a year.":"Entrez un jour et une année.","Average of {0}":"Moyenne sur {0}","Dashed: wrong answers included":"Pointillés : mauvaises réponses incluses","Correct answer":"Bonne réponse","Wrong answer":"Mauvaise réponse","Zoom only changes the horizontal scale.":"Le zoom ne change que l'échelle horizontale.","Chart options":"Options du graphique","Show average of {0}":"Afficher la moyenne sur {0}","Blue and dashed lines include wrong answers. Red dots are wrong answers. Zoom only changes the horizontal scale.":"Les lignes bleues et en pointillés incluent les mauvaises réponses. Les points rouges sont les mauvaises réponses. Le zoom ne change que l'échelle horizontale.","Correct timed answers only. Zoom only changes the horizontal scale.":"Bonnes réponses chronométrées uniquement. Le zoom ne change que l'échelle horizontale.","Hide data points":"Masquer les points","Show average of 25":"Afficher la moyenne sur 25","Amber line: average of the last 25.":"Ligne ambre : moyenne des 25 dernières.","Amber line: average of the last 25 (dashed: wrong ones included).":"Ligne ambre : moyenne des 25 dernières (pointillés : fausses comprises).","Months":"Mois","Months: {0} selected":"Mois : {0} sélectionné(s)","Months to train":"Mois à travailler","Check all":"Tout cocher","Uncheck all":"Tout décocher","Done":"Terminé","leap years only":"années bissextiles uniquement","Select at least one month.":"Sélectionnez au moins un mois.","There are no leap years in this year range.":"Il n'y a aucune année bissextile dans cette plage d'années."});
   Object.assign(FR,{"Date asked":"Date demandée","Delete":"Supprimer","Delete this time? This cannot be undone.":"Supprimer ce temps ? Cette action est irréversible."});
   Object.assign(FR,{"Training":"Entraînement","Choose date":"Choisir une date"});
+  Object.assign(FR,{"Month Doomsdays":"Dates Doomsday des mois","Which date is a Doomsday date?":"Quelle date tombe sur un jour Doomsday ?"," (leap year)":" (année bissextile)","Doomsday date in {0}":"Date Doomsday de {0}","Example year: {0}":"Année de référence : {0}","Each question shows four nearby dates. Pick the date that falls on this month's Doomsday sequence (the dates repeat every 7 days). January and February have separate leap-year entries.":"Chaque question présente quatre dates proches. Choisissez celle qui appartient à la série Doomsday du mois (les dates reviennent tous les 7 jours). Janvier et février ont une entrée distincte pour les années bissextiles."});
   Object.assign(FR,{"Century anchors":"Ancres des siècles","From century block":"À partir du siècle","To century block":"Jusqu’au siècle","Century: {0}":"Siècle : {0}","Century anchor: {0} mod 4 = {1}; (5 × {1} + 2) mod 7 = {2} → {3}":"Ancre du siècle : {0} mod 4 = {1} ; (5 × {1} + 2) mod 7 = {2} → {3}","Closest multiple: {0}":"Multiple le plus proche : {0}","Dates":"Dates","Mod 7":"Mod 7","Distance + mod 7":"Distance + mod 7","Specific year (empty = normal range)":"Année précise (vide = plage normale)","Start training":"Commencer l'entraînement","Stop training":"Arrêter l'entraînement","Result?":"Résultat ?","Enter a year between 1 and 9999.":"Entrez une année entre 1 et 9999.","That year is not a leap year.":"Cette année n'est pas bissextile."});
   function t(s){var r=(lang==="fr"&&FR.hasOwnProperty(s))?FR[s]:s;for(var i=1;i<arguments.length;i++)r=r.split("{"+(i-1)+"}").join(arguments[i]);return r}
   function setLangVars(){lang=cfg.lang==="fr"?"fr":"en";DAYS=DAY_L[lang];MONTHS=MON_L[lang]}
@@ -855,9 +871,10 @@ body{background:var(--bg)}
   function refreshMain(){
     if(!cur)return;
     if(cur.kind==="date")$("md").textContent=cur.d+" "+MONTHS[cur.m];
+    else if(cur.kind==="month")$("md").textContent=monthLabel(cur);
     else if(cur.kind==="daynum"&&cur.dir==="d2n")$("md").textContent=DAYS[cur.n];
-    wheel.querySelectorAll(".n").forEach(function(n){var day=DAYS[+n.dataset.n].slice(0,3);var nmEl=n.querySelector(".nm");if(nmEl)nmEl.textContent=day;else{var sm=n.querySelector("small");if(sm)sm.textContent=day}});
-    if(locked)showResult(lastSecs);else mid.innerHTML=t(cur.kind==="date"?"Day of the week?":(cur.kind==="daynum"?(cur.dir==="n2d"?"Which day?":"Which number?"):"Result?"));
+    if(cur.kind!=="month")wheel.querySelectorAll(".n").forEach(function(n){var day=DAYS[+n.dataset.n].slice(0,3);var nmEl=n.querySelector(".nm");if(nmEl)nmEl.textContent=day;else{var sm=n.querySelector("small");if(sm)sm.textContent=day}});
+    if(locked)showResult(lastSecs);else mid.innerHTML=questionPrompt();
   }
   function applyLang(){
     document.documentElement.lang=lang;tr(document.body);
@@ -879,7 +896,7 @@ body{background:var(--bg)}
     $("timebox").style.display=cfg.timer?"":"none";applyLang();
   }
   var cfg={from:1800,to:2199,names:false,namesOnly:false,showDiff:true,dailyOn:false,dailyMin:15,wheelStyle:"ring",timer:false,allSolves:false,gOn:false,gOk:false,lang:"en",cfgAt:0,hideDots:false,avgs:[10],train:{mode:"date",year:"",months:[0,1,2,3,4,5,6,7,8,9,10,11]}};
-  var st={right:0,total:0,streak:0,log:[],epoch:0,dev:null,best:0,del:[],sprint:{q10:null,m1:0},sprintLog:[],tdays:{}};
+  var st={right:0,total:0,streak:0,log:[],epoch:0,dev:null,best:0,del:[],sprint:{q10:null,m1:0},sprintLog:[],tdays:{},monthPractice:{}};
   var ME="";
   try{ME=localStorage.getItem("dd_dev")||"";if(!ME){ME=Math.random().toString(36).slice(2,10);localStorage.setItem("dd_dev",ME)}}catch(e){}
   if(!ME)ME=Math.random().toString(36).slice(2,10);
@@ -900,6 +917,7 @@ body{background:var(--bg)}
       st.sprint=spMerge((st.sprint&&typeof st.sprint==="object")?st.sprint:null,null);
       if(!Array.isArray(st.sprintLog)) st.sprintLog=[];
       if(!st.tdays||typeof st.tdays!=="object"||Array.isArray(st.tdays)) st.tdays={};
+      st.monthPractice=monthPracticeMerge(st.monthPractice,null);
       ensureDev();
     }catch(e){}
     cfg.wheelStyle=cfg.wheelStyle==="fan"?"fan":"ring";
@@ -936,8 +954,19 @@ body{background:var(--bg)}
   function buildWheel(){
     wheel.querySelectorAll(".n").forEach(function(n){n.remove()});
     var numericOnly=(!sprint&&!!(cfg.training&&cfg.train&&(cfg.train.mode==="mod"||cfg.train.mode==="dist"||cfg.train.mode==="century")))||wheelForce==="num",forceNames=wheelForce==="names";
-    var fan=cfg.wheelStyle==="fan";
-    wheel.classList.toggle("ring",!fan);wheel.classList.toggle("fan",fan);
+    var fan=cfg.wheelStyle==="fan",monthMode=wheelForce==="month";
+    wheel.classList.toggle("month-mode",monthMode);
+    wheel.classList.toggle("ring",!fan&&!monthMode);wheel.classList.toggle("fan",fan&&!monthMode);
+    if(monthMode){
+      var opts=cur&&cur.kind==="month"&&Array.isArray(cur.options)?cur.options:[];
+      opts.forEach(function(value){
+        var b=document.createElement("button");
+        b.type="button";b.className="n month-choice";b.dataset.answer=value;b.textContent=String(value);
+        b.addEventListener("click",function(){answer(+this.dataset.answer)});
+        wheel.appendChild(b);
+      });
+      return;
+    }
     for(var i=0;i<7;i++){
       var a=(i/7)*2*Math.PI-Math.PI/2;
       var b=document.createElement("button");
@@ -988,11 +1017,17 @@ body{background:var(--bg)}
     return sec;
   }
   var lastPick=-1;
+  function answerButton(value){
+    if(!cur)return null;
+    var key=cur.kind==="month"?"answer":"n",bs=wheel.querySelectorAll(".n");
+    for(var i=0;i<bs.length;i++)if(+bs[i].dataset[key]===+value)return bs[i];
+    return null;
+  }
   function restoreResultMarks(){
     if(!locked||!cur||sprint)return;
-    var bs=wheel.querySelectorAll(".n");
-    if(bs[cur.w])bs[cur.w].classList.add("ok");
-    if(lastPick>=0&&lastPick!==cur.w&&bs[lastPick])bs[lastPick].classList.add("bad");
+    var okb=answerButton(cur.w),badb=lastPick>=0&&lastPick!==cur.w?answerButton(lastPick):null;
+    if(okb)okb.classList.add("ok");
+    if(badb)badb.classList.add("bad");
     wheel.classList.add("locked");
   }
   var qId=0,menuPend=null,menusOpenBefore=false;
@@ -1043,8 +1078,50 @@ body{background:var(--bg)}
     return [a*100,b*100+99];
   }
   function centuryRange(tr){var y=anchorYears(tr);return [Math.floor(y[0]/100),Math.floor(y[1]/100)]}
+  function monthLabel(c){return MONTHS[c.m]+(c.monthKey>=12?t(" (leap year)"):"")}
+  // Month training is tracked per requested Doomsday date and per device.
+  // Max-merging device counters prevents the same synced progress being counted twice.
+  function monthPracticeMerge(a,b){
+    var out={};
+    [a,b].forEach(function(src){
+      if(!src||typeof src!=="object"||Array.isArray(src))return;
+      Object.keys(src).forEach(function(dateKey){
+        var devices=src[dateKey];if(!devices||typeof devices!=="object"||Array.isArray(devices))return;
+        var dest=out[dateKey]||(out[dateKey]={});
+        Object.keys(devices).forEach(function(dev){
+          var v=devices[dev];if(!v||typeof v!=="object")return;
+          var old=dest[dev]||{w:0,r:0};
+          dest[dev]={w:Math.max(+old.w||0,+v.w||0),r:Math.max(+old.r||0,+v.r||0)};
+        });
+      });
+    });
+    return out;
+  }
+  function monthPracticeTotals(monthKey,day){
+    var devices=(st.monthPractice||{})[monthKey+"-"+day]||{},wrong=0,right=0;
+    Object.keys(devices).forEach(function(dev){wrong+=+devices[dev].w||0;right+=+devices[dev].r||0});
+    return {wrong:wrong,right:right,total:wrong+right};
+  }
+  function monthPracticeWeight(monthKey,day){
+    var a=monthPracticeTotals(monthKey,day);
+    // Every date keeps a baseline chance; repeatedly missed dates get a stronger weight.
+    return 1+Math.min(a.wrong,12)*1.25+(a.total?2*a.wrong/a.total:0);
+  }
+  function pickWeightedMonthDate(monthKey,days){
+    var weights=days.map(function(day){return monthPracticeWeight(monthKey,day)}),total=weights.reduce(function(a,b){return a+b},0),pick=Math.random()*total;
+    for(var i=0;i<days.length;i++){pick-=weights[i];if(pick<0)return days[i]}
+    return days[days.length-1];
+  }
+  function recordMonthPractice(q,correct){
+    if(!q||q.kind!=="month")return;
+    if(!st.monthPractice||typeof st.monthPractice!=="object")st.monthPractice={};
+    var key=q.monthKey+"-"+q.w,devices=st.monthPractice[key]||(st.monthPractice[key]={});
+    var mine=devices[ME]||(devices[ME]={w:0,r:0});
+    if(correct)mine.r++;else mine.w++;
+  }
   function genQ(){
     var tr=(cfg.training&&!sprint)?cfg.train:null,mode=tr?tr.mode:"date";
+    if(mode==="month")return genMonthQ(tr);
     if(mode==="mod"){var a=rnd(8,66),r=a%7;return {kind:"mod",q:a+" mod 7",w:r,a:a,mult:Math.floor(a/7)*7}}
     if(mode==="dist"){var x=rnd(1,31),z=rnd(1,31),df=x-z,r2=((df%7)+7)%7;return {kind:"dist",x:x,z:z,q:x+" \u2212 "+z+" mod 7",w:r2,f:sg(df)+" = "+sg(Math.floor(df/7))+" \u00d7 7 + "+r2,
       e:x+" \u2212 "+z+" = "+sg(df)+" mod 7 = "+sg(df%7||0)+(df%7<0?" + 7 = "+r2:"")}}
@@ -1052,6 +1129,24 @@ body{background:var(--bg)}
     if(mode==="century"){var cr=centuryRange(tr),c0=cr[0],c1=cr[1],c=rnd(c0,c1),cm=c%4,aw=(5*cm+2)%7,span=c===0?"1–99":(c*100)+"–"+(c*100+99);return {kind:"century",c:c,cm:cm,q:t("Century: {0}",span),w:aw}}
     var want=(tr&&tr.diff&&tr.diff.length&&tr.diff.length<3)?tr.diff:null;
     return genDateQ(tr,want).q;
+  }
+  function genMonthQ(tr){
+    var months=(tr&&tr.months&&tr.months.length)?tr.months:[0,1,2,3,4,5,6,7,8,9,10,11];
+    var valid=months.filter(function(k){return k>=0&&k<14});
+    if(!valid.length)valid=[0,1,2,3,4,5,6,7,8,9,10,11];
+    var key=valid[rnd(0,valid.length-1)],m=key%12,leap=key>=12,anchor=DD[m][leap?1:0];
+    var maxDays=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m];
+    var doomsdays=[];for(var dd=anchor;dd<=maxDays;dd+=7)doomsdays.push(dd);
+    var target=pickWeightedMonthDate(key,doomsdays);
+    // Month-only practice has no actual year. Use a clearly labelled reference
+    // year with the matching leap status so the calendar's weekday layout is valid.
+    var calendarYear=leap?2024:2025;
+    var pool=[],lo=Math.max(1,target-5),hi=Math.min(maxDays,target+5);
+    for(var d=lo;d<=hi;d++)if(d!==target&&((d-anchor)%7+7)%7!==0)pool.push(d);
+    for(var i=pool.length-1;i>0;i--){var j=rnd(0,i),tmp=pool[i];pool[i]=pool[j];pool[j]=tmp}
+    var options=[target,pool[0],pool[1],pool[2]];
+    for(var k=options.length-1;k>0;k--){var j2=rnd(0,k),tmp2=options[k];options[k]=options[j2];options[j2]=tmp2}
+    return {kind:"month",monthKey:key,m:m,anchor:anchor,w:target,options:options,calendarYear:calendarYear,q:MONTHS[m]};
   }
   function genDateQ(tr,want){
     var months=(tr&&tr.months&&tr.months.length)?tr.months:[0,1,2,3,4,5,6,7,8,9,10,11];
@@ -1068,19 +1163,30 @@ body{background:var(--bg)}
     }
     return {q:res,hit:false};
   }
+  function questionPrompt(){
+    if(cur.kind==="date")return t("Day of the week?");
+    if(cur.kind==="month")return t("Which date is a Doomsday date?");
+    if(cur.kind==="daynum")return t(cur.dir==="n2d"?"Which day?":"Which number?");
+    return t("Result?");
+  }
   function next(){
     qId++;
     cur=genQ();
-    var wantForce=cur.kind==="daynum"?(cur.dir==="n2d"?"names":"num"):null;
-    if(wantForce!==wheelForce){wheelForce=wantForce;buildWheel()}
+    $("monthCalResult").hidden=true;
+    $("monthCalResult").innerHTML="";
+    $("shotBtn").hidden=true;
+    var wantForce=cur.kind==="month"?"month":(cur.kind==="daynum"?(cur.dir==="n2d"?"names":"num"):null);
+    if(cur.kind==="month"){wheelForce="month";buildWheel()}
+    else if(wantForce!==wheelForce){wheelForce=wantForce;buildWheel()}
     if(cur.kind==="date"){$("md").textContent=cur.d+" "+MONTHS[cur.m];$("yr").textContent=("000"+cur.y).slice(-4)}
+    else if(cur.kind==="month"){$("md").textContent=monthLabel(cur);$("yr").textContent=""}
     else{$("md").textContent=cur.q;$("yr").textContent=""}
     wheel.classList.toggle("nodays",cur.kind==="mod"||cur.kind==="dist"||cur.kind==="century");
     $("diffTag").className="df";$("diffTag").textContent="";
     wheel.querySelectorAll(".n").forEach(function(n){n.classList.remove("ok","bad")});
-    mid.innerHTML=t(cur.kind==="date"?"Day of the week?":(cur.kind==="daynum"?(cur.dir==="n2d"?"Which day?":"Which number?"):"Result?"));
+    mid.innerHTML=questionPrompt();
     $("nextBtn").style.visibility="hidden";$("whyBtn").style.display="none";
-    wheel.classList.remove("locked");locked=false;
+    wheel.classList.remove("locked");locked=false;lastPick=-1;
     t0=performance.now();clearInterval(timer);
     if(sprint){spResume();return}
     $("timebox").style.display=cfg.timer?"":"none";
@@ -1104,7 +1210,8 @@ body{background:var(--bg)}
   }
   function showResult(secs){
     lastSecs=secs;
-    mid.innerHTML="<strong>"+((cur.kind==="daynum"&&cur.dir==="n2d")?DAYS[cur.w].slice(0,3):cur.w)+"</strong>"+(cur.kind==="date"?"<span class=dn>"+DAYS[cur.w]+"</span>":"<span class='dn f'>"+calcLines().map(function(l){return "<div>"+l+"</div>"}).join("")+"</span>")+(cfg.timer?"<span class=tm>"+secs+"s</span>":"");
+    var detail=cur.kind==="date"?"<span class=dn>"+DAYS[cur.w]+"</span>":(cur.kind==="month"?"<span class='dn f'>"+t("Doomsday date in {0}",monthLabel(cur))+"</span>":"<span class='dn f'>"+calcLines().map(function(l){return "<div>"+l+"</div>"}).join("")+"</span>");
+    mid.innerHTML="<strong>"+((cur.kind==="daynum"&&cur.dir==="n2d")?DAYS[cur.w].slice(0,3):cur.w)+"</strong>"+detail+(cfg.timer?"<span class=tm>"+secs+"s</span>":"");
     setDiffTag();
   }
 
@@ -1375,6 +1482,119 @@ body{background:var(--bg)}
   if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone&&/^https?:$/.test(location.protocol))$("iosHint").hidden=false;
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){});
 
+  // ---- Screenshot of the date and the wheel (drawn on a canvas, follows language and display settings) ----
+  var shotBlob=null,shotUrl=null,shotName="doomsday.png";
+  function cssVar(n,f){var v=getComputedStyle(document.documentElement).getPropertyValue(n);return (v&&v.trim())||f}
+  function rrect(g,x,y,w,h,rad){g.beginPath();g.moveTo(x+rad,y);g.arcTo(x+w,y,x+w,y+h,rad);g.arcTo(x+w,y+h,x,y+h,rad);g.arcTo(x,y+h,x,y,rad);g.arcTo(x,y,x+w,y,rad);g.closePath()}
+  function sector(g,cx,cy,ro,ri,a0,a1){g.beginPath();g.arc(cx,cy,ro,a0,a1);g.arc(cx,cy,ri,a1,a0,true);g.closePath()}
+  async function renderShot(question, selected, elapsed){
+    var q=question||cur;
+    if(!q||q.kind!=="date")throw new Error("No date question to capture.");
+    var picked=selected==null?-1:+selected;
+    var elapsedText=elapsed==null?"":String(elapsed);
+    var W=1080,H=1260,cv=document.createElement("canvas");cv.width=W;cv.height=H;var g=cv.getContext("2d");
+    var BG=cssVar("--bg","#1b1510"),INK=cssVar("--ink","#efe8df"),SOFT=cssVar("--soft","#ada195"),OK=cssVar("--ok","#5fc388"),BAD=cssVar("--bad","#ef7a62");
+    var ACC="rgba(206,120,69,.85)",FILL="#241c16",LS="letterSpacing" in g;
+    var cd=getComputedStyle($("md")),fDate=cd.fontFamily||"serif",wDate=cd.fontWeight||"400",wYear=getComputedStyle($("yr")).fontWeight||"700";
+    var fUi=getComputedStyle(document.body).fontFamily||"sans-serif";
+    var sn=$("mid").querySelector("strong"),fNum=sn?getComputedStyle(sn).fontFamily:fDate,wNum=sn?getComputedStyle(sn).fontWeight:"700";
+    var dn=$("mid").querySelector(".dn"),fDay=dn?getComputedStyle(dn).fontFamily:fDate;
+    try{if(document.fonts){await Promise.all([document.fonts.load(wDate+" 100px "+fDate),document.fonts.load(wYear+" 100px "+fDate),document.fonts.load("700 30px "+fUi),document.fonts.load("400 60px "+fDay)]);await document.fonts.ready}}catch(e){}
+    g.fillStyle=BG;g.fillRect(0,0,W,H);
+    var gl=g.createRadialGradient(W/2,H*.58,40,W/2,H*.58,W*.75);gl.addColorStop(0,"rgba(206,120,69,.07)");gl.addColorStop(1,"rgba(206,120,69,0)");g.fillStyle=gl;g.fillRect(0,0,W,H);
+    // difficulty tag
+    if(cfg.showDiff!==false){
+      var di=diffInfo(q.y,q.m,q.d),col=di.lvl==="easy"?OK:(di.lvl==="medium"?"#e0a21b":BAD),pillText=diffName(di.lvl).toUpperCase();
+      g.font="700 24px "+fUi;if(LS)g.letterSpacing="3px";
+      var pw=g.measureText(pillText).width+58,ph=50;
+      rrect(g,W/2-pw/2,92,pw,ph,ph/2);g.strokeStyle=col;g.lineWidth=2.5;g.stroke();
+      g.fillStyle=col;g.textAlign="center";g.textBaseline="middle";g.fillText(pillText,W/2+1.5,92+ph/2+1);
+      if(LS)g.letterSpacing="0px";
+    }
+    // date for the selected historical or current question
+    var md=q.d+" "+MONTHS[q.m],yr=("000"+q.y).slice(-4),size=116;
+    function dateW(sz){if(LS)g.letterSpacing=(-0.04*sz)+"px";g.font=wDate+" "+sz+"px "+fDate;var a=g.measureText(md+" ").width;g.font=wYear+" "+sz+"px "+fDate;return a+g.measureText(yr).width}
+    while(dateW(size)>W-140&&size>48)size-=4;
+    var tot=dateW(size),x0=(W-tot)/2,yb=292;
+    g.textAlign="left";g.textBaseline="alphabetic";g.fillStyle=INK;
+    g.font=wDate+" "+size+"px "+fDate;g.fillText(md+" ",x0,yb);var aw=g.measureText(md+" ").width;
+    g.font=wYear+" "+size+"px "+fDate;g.fillText(yr,x0+aw,yb);
+    if(LS)g.letterSpacing="0px";
+    // what the wheel buttons say
+    var nOnly=!!cfg.namesOnly,showNames=!!cfg.names;
+    function label(i,color,x,y,big){
+      g.fillStyle=color;g.textAlign="center";g.textBaseline="alphabetic";
+      var day=DAYS[i].slice(0,3);
+      if(nOnly){g.font="700 "+(big?44:40)+"px "+fUi;g.fillText(day,x,y+14)}
+      else if(showNames){g.font="700 "+(big?66:60)+"px "+fUi;g.fillText(String(i),x,y+6);g.font="600 30px "+fUi;g.fillText(day,x,y+46)}
+      else{g.font="700 "+(big?72:66)+"px "+fUi;g.fillText(String(i),x,y+24)}
+    }
+    function centerText(cx,numY,dayY,timeY){
+      g.textAlign="center";g.textBaseline="alphabetic";g.fillStyle=INK;
+      g.font=wNum+" 104px "+fNum;g.fillText(String(q.w),cx,numY);
+      g.font="400 62px "+fDay;g.fillText(DAYS[q.w],cx,dayY);
+      if(elapsedText){g.font="500 26px "+fUi;g.fillStyle=SOFT;g.fillText(elapsedText+"s",cx,timeY)}
+    }
+    var S=780,cx=W/2;
+    if(cfg.wheelStyle==="fan"){
+      centerText(cx,520,596,648);
+      var gx=cx-S/2,cw=(S-20)/2,rh=112,gy=690,pos={0:[0,0],6:[1,0],1:[1,1],5:[2,0],2:[2,1],4:[3,0],3:[3,1]};
+      for(var i=0;i<7;i++){
+        var rw=pos[i][0],cl=pos[i][1],bw=i===0?S:cw,bx=i===0?gx:gx+cl*(cw+20),by=gy+rw*(rh+18),ok=i===q.w,bad=i===picked&&i!==q.w;
+        rrect(g,bx,by,bw,rh,26);g.fillStyle=ok?OK:(bad?BAD:FILL);g.fill();g.lineWidth=3;g.strokeStyle=ok?OK:(bad?BAD:ACC);g.stroke();
+        label(i,ok?"#10251b":(bad?"#321713":"#fff4e8"),bx+bw/2,by+rh/2-12,false);
+      }
+    }else{
+      var cy=790,ro=.495*S,ri=.24*S,half=Math.PI/7-.035,rm=(ro+ri)/2;
+      for(var j=0;j<7;j++){
+        var c=-Math.PI/2+j*2*Math.PI/7,ok2=j===q.w,bad2=j===picked&&j!==q.w;
+        sector(g,cx,cy,ro,ri,c-half,c+half);g.fillStyle=ok2?OK:(bad2?BAD:ACC);g.fill();
+        sector(g,cx,cy,ro-.008*S,ri+.008*S,c-half+.02,c+half-.02);g.fillStyle=ok2?OK:(bad2?BAD:FILL);g.fill();
+        label(j,ok2?"#10251b":(bad2?"#321713":"#fff4e8"),cx+rm*Math.cos(c),cy+rm*Math.sin(c)-12,true);
+      }
+      centerText(cx,cy-2,cy+62,cy+112);
+    }
+    // Screenshot capture timestamp: UTC date and 24-hour time, anchored bottom-left.
+    var capturedAt=new Date();
+    var stamp=capturedAt.getUTCFullYear()+"-"+pad2s(capturedAt.getUTCMonth()+1)+"-"+pad2s(capturedAt.getUTCDate())+" "+pad2s(capturedAt.getUTCHours())+":"+pad2s(capturedAt.getUTCMinutes())+" UTC";
+    g.font="500 24px "+fUi;g.fillStyle=SOFT;g.textAlign="left";g.textBaseline="alphabetic";
+    g.fillText(stamp,44,H-28);
+    return cv;
+  }
+  function pad2s(v){return (v<10?"0":"")+v}
+  function shotMsg(m){$("shotMsg").textContent=m}
+  function blobToB64(b){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(",")[1])};fr.readAsDataURL(b)})}
+  async function openShot(question, selected, elapsed){
+    var q=question||(cur&&cur.kind==="date"?cur:null);
+    if(!q||q.kind!=="date")return;
+    var picked=selected===undefined?lastPick:selected;
+    var secs=elapsed===undefined?(cfg.timer?lastSecs:""):elapsed;
+    var cv,blob;
+    try{cv=await renderShot(q,picked,secs);blob=await new Promise(function(res){cv.toBlob(res,"image/png")})}catch(e){blob=null}
+    if(!blob){shotMsg(t("Could not create the image."));$("shotImg").removeAttribute("src");$("shotPop").classList.add("open");return}
+    if(shotUrl&&window.URL&&URL.revokeObjectURL)URL.revokeObjectURL(shotUrl);
+    shotBlob=blob;shotUrl=URL.createObjectURL(blob);shotName="doomsday-"+q.y+"-"+pad2s(q.m+1)+"-"+pad2s(q.d)+".png";
+    $("shotImg").src=shotUrl;
+    var canCopy=!!(navigator.clipboard&&window.ClipboardItem);
+    $("shotCopy").disabled=!canCopy;
+    shotMsg(canCopy?"":t("Copying isn't available here. Use Save instead."));
+    $("shotPop").classList.add("open");
+  }
+  $("shotBtn").onclick=function(){openShot();};
+  $("shotClose").onclick=function(){$("shotPop").classList.remove("open")};
+  $("shotCopy").onclick=function(){
+    if(!shotBlob||!navigator.clipboard||!window.ClipboardItem){shotMsg(t("Copying isn't available here. Use Save instead."));return}
+    navigator.clipboard.write([new ClipboardItem({"image/png":shotBlob})]).then(function(){shotMsg(t("Image copied."))},function(){shotMsg(t("Copy was blocked. Use Save instead."))});
+  };
+  $("shotSave").onclick=function(){
+    if(!shotBlob)return;
+    if(window.AndroidBridge&&window.AndroidBridge.saveImage){
+      blobToB64(shotBlob).then(function(b64){var ok=window.AndroidBridge.saveImage(b64,shotName);shotMsg(ok?t("Saved to Pictures."):t("Could not save the image."))});
+      return;
+    }
+    var a=document.createElement("a");a.href=shotUrl;a.download=shotName;document.body.appendChild(a);a.click();a.remove();shotMsg(t("Image saved."));
+  };
+
   // ---- Difficulty of a date: effort needed with the odd+11 method ----
   //  +1 odd year (first +11)  +1 odd half (second +11)  +1 January/February (leap-year check) +1 more in a leap year
   //  + distance (0-3 days) to the nearest day sharing the doomsday weekday.   <=2 easy, 3 medium, >=4 hard
@@ -1394,29 +1614,32 @@ body{background:var(--bg)}
     if(locked||!cur)return;
     if(sprint){spAnswer(n);return}
     lastPick=n;
+    if(cur.kind==="date"&&n===cur.w)$("shotBtn").hidden=false;
     if(cfg.training){var elT=(performance.now()-t0)/1000;if(elT<=300)addTrainTime(elT)}
     locked=true;wheel.classList.add("locked");clearInterval(timer);
     var secs=((performance.now()-t0)/1000).toFixed(1);
     $("time").textContent=secs+"s";
-    var btns=wheel.querySelectorAll(".n");
+    var pickedBtn=answerButton(n),correctBtn=answerButton(cur.w);
     var counted=false;
     if(cfg.timer&&!cfg.training){
       var el=(performance.now()-t0)/1000;
       if(el<=300){
-        st.log.push([Math.floor(Date.now()/1000),Math.round(el*10),n===cur.w?1:0,cur.y,cur.m,cur.d,Math.round(el*100)]);
+        st.log.push([Math.floor(Date.now()/1000),Math.round(el*10),n===cur.w?1:0,cur.y,cur.m,cur.d,Math.round(el*100),n]);
         if(st.log.length>10000) st.log.splice(0,st.log.length-10000);
         counted=true;
       }
     }
     sums();
+    if(cfg.training&&cur.kind==="month")recordMonthPractice(cur,n===cur.w);
     if(n===cur.w){
       if(counted){st.streak++;if(st.streak>(st.best||0))st.best=st.streak}
-      btns[n].classList.add("ok");
+      if(pickedBtn)pickedBtn.classList.add("ok");
       showResult(secs);
+      if(cur.kind==="month")renderMonthTrainingCalendar(cur);
       save();updateStats();
     }else{
       if(counted)st.streak=0;
-      btns[n].classList.add("bad");btns[cur.w].classList.add("ok");
+      if(pickedBtn)pickedBtn.classList.add("bad");if(correctBtn)correctBtn.classList.add("ok");
       showResult(secs);
       save();updateStats();
     }
@@ -1469,6 +1692,21 @@ body{background:var(--bg)}
   $("dtD").oninput=$("dtY").oninput=$("dtM").onchange=renderCal;
   $("dtClose").onclick=function(){$("dtPop").classList.remove("open")};
   var dtBack=false;
+  function renderMonthTrainingCalendar(q){
+    var el=$("monthCalResult"),y=q.calendarYear||2025,m=q.m,n=dim(y,m),first=weekday(y,m,1),ddm=q.w,dw=weekday(y,m,ddm),h="";
+    h+="<div class='calhead'><b>"+MONTHS[m]+" <em>("+ddm+")</em></b><span class='calref'>"+t("Example year: {0}",y)+"</span></div>";
+    h+="<div class='calkey'><span><i class='dd'></i>"+t("Doomsday")+"</span><span><i class='dw'></i>"+t("Same weekday")+"</span></div>";
+    h+="<div class='mon month-result-mon'><div class='cal'>";
+    for(var i=0;i<7;i++)h+="<b>"+DAYS[i].slice(0,2)+"</b>";
+    for(var j=0;j<first;j++)h+="<i></i>";
+    for(var d=1;d<=n;d++){
+      var c=d===ddm?"dd":(weekday(y,m,d)===dw?"dw":"");
+      h+="<span class='"+c+"'>"+d+"</span>";
+    }
+    h+="</div></div>";
+    el.innerHTML=h;
+    el.hidden=false;
+  }
   function renderCal(){
     var el=$("dtCal"),y=parseInt($("dtY").value,10),sm=+$("dtM").value,sd=parseInt($("dtD").value,10);
     if(isNaN(y)||y<1||y>9999)y=new Date().getFullYear();
@@ -1549,7 +1787,8 @@ body{background:var(--bg)}
   function gMerge(rm){
     var le=st.epoch||0,re=+rm.e||0,rdev=(rm.dev&&typeof rm.dev==="object")?rm.dev:{};
     if(re>le){
-      st={right:0,total:0,streak:0,log:gClean(rm.l),epoch:re,dev:rdev,best:+rm.b||0,del:Array.isArray(rm.d)?rm.d:[],sprint:spMerge(null,rm.sp),sprintLog:Array.isArray(rm.sl)?rm.sl.slice(-300):[],tdays:tdMerge(null,rm.td)};
+      var localMonthPractice=st.monthPractice;
+      st={right:0,total:0,streak:0,log:gClean(rm.l),epoch:re,dev:rdev,best:+rm.b||0,del:Array.isArray(rm.d)?rm.d:[],sprint:spMerge(null,rm.sp),sprintLog:Array.isArray(rm.sl)?rm.sl.slice(-300):[],tdays:tdMerge(null,rm.td),monthPractice:monthPracticeMerge(localMonthPractice,rm.mp)};
       ensureDev();
     }else if(re===le){
       var seen={},add=[];
@@ -1561,6 +1800,7 @@ body{background:var(--bg)}
       st.log=out;st.best=Math.max(st.best||0,+rm.b||0);st.sprint=spMerge(st.sprint,rm.sp);
       (function(){var seen={},out2=[];(st.sprintLog||[]).concat(Array.isArray(rm.sl)?rm.sl:[]).forEach(function(x){var k=x[0]+"_"+x[1]+"_"+x[2];if(!seen[k]){seen[k]=1;out2.push(x)}});out2.sort(function(a,b){return a[0]-b[0]});st.sprintLog=out2.slice(-300)})();
       st.tdays=tdMerge(st.tdays,rm.td);
+      st.monthPractice=monthPracticeMerge(st.monthPractice,rm.mp);
       var dk={};(st.del||[]).concat(Array.isArray(rm.d)?rm.d:[]).forEach(function(k){dk[k]=1});
       st.del=Object.keys(dk).slice(-3000);
       st.log=st.log.filter(function(x){return !dk[x[0]+"_"+x[1]+"_"+x[2]]});
@@ -1585,7 +1825,7 @@ body{background:var(--bg)}
       }
       try{localStorage.setItem("dd_st",JSON.stringify(st))}catch(e){}
       updateStats();
-      var data=JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,dev:st.dev,b:st.best||0,c:cfgPart(),ca:cfg.cfgAt||0,d:st.del||[],sp:st.sprint,sl:st.sprintLog,td:st.tdays});
+      var data=JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,dev:st.dev,b:st.best||0,c:cfgPart(),ca:cfg.cfgAt||0,d:st.del||[],sp:st.sprint,sl:st.sprintLog,td:st.tdays,mp:st.monthPractice});
       if(id){
         await gCall(GAPI+"/upload/drive/v3/files/"+id+"?uploadType=media","PATCH",data,"application/json");
       }else{
@@ -1671,7 +1911,7 @@ body{background:var(--bg)}
   $("cfYes").onclick=function(){var f=onYes;onYes=null;$("confirm").classList.remove("open");if(f)f()};
   $("reset").onclick=function(){
     ask(t("Reset your score, streak and timing log? This cannot be undone."),t("Reset"),function(){
-      st={right:0,total:0,streak:0,log:[],epoch:Math.floor(Date.now()/1000),dev:null,best:0,del:[],sprint:st.sprint,sprintLog:st.sprintLog,tdays:st.tdays};ensureDev();save();updateStats();
+      st={right:0,total:0,streak:0,log:[],epoch:Math.floor(Date.now()/1000),dev:null,best:0,del:[],sprint:st.sprint,sprintLog:st.sprintLog,tdays:st.tdays,monthPractice:st.monthPractice};ensureDev();save();updateStats();
     });
   };
 
@@ -1679,7 +1919,7 @@ body{background:var(--bg)}
   function bkMsg(t){$("bkmsg").textContent=t}
   $("exp").onclick=function(){
     var ta=$("bk");
-    ta.value="DDT1:"+btoa(JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,b:st.best||0,c:cfgPart(),sp:st.sprint,sl:st.sprintLog,td:st.tdays}));
+    ta.value="DDT1:"+btoa(JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,b:st.best||0,c:cfgPart(),sp:st.sprint,sl:st.sprintLog,td:st.tdays,mp:st.monthPractice}));
     ta.focus();ta.select();
     var ok=false;try{ok=document.execCommand("copy")}catch(e){}
     bkMsg(t(ok?"Code copied. Keep it somewhere safe, such as a note to yourself.":"Code ready. Select all and copy it."));
@@ -1695,7 +1935,7 @@ body{background:var(--bg)}
     var L=d.l.filter(function(x){return Array.isArray(x)&&x.length>=3&&typeof x[0]==="number"&&typeof x[1]==="number"});
     ask(t("Replace the stats on this device with the imported ones ({0} answers, {1} timed)?",d.t,L.length),t("Import"),function(){
       if(d.c){applyCfg(d.c);cfg.cfgAt=Date.now()}
-      st={right:d.r,total:d.t,streak:+d.s||0,log:L,epoch:Math.floor(Date.now()/1000),dev:null,best:+d.b||0,del:[],sprint:spMerge((d.sp&&typeof d.sp==="object")?d.sp:null,null),sprintLog:Array.isArray(d.sl)?d.sl:[],tdays:(d.td&&typeof d.td==="object")?d.td:{}};ensureDev();save();updateStats();bkMsg(t("Imported."));
+      st={right:d.r,total:d.t,streak:+d.s||0,log:L,epoch:Math.floor(Date.now()/1000),dev:null,best:+d.b||0,del:[],sprint:spMerge((d.sp&&typeof d.sp==="object")?d.sp:null,null),sprintLog:Array.isArray(d.sl)?d.sl:[],tdays:(d.td&&typeof d.td==="object")?d.td:{},monthPractice:monthPracticeMerge(d.mp,null)};ensureDev();save();updateStats();bkMsg(t("Imported."));
     });
   };
 
@@ -1849,9 +2089,17 @@ body{background:var(--bg)}
     var tm=x.t.toFixed(2)+"s";if(lang==="fr")tm=tm.replace(".",",");
     function row(l,v){return "<div class='rl'>"+t(l)+"</div><div class='rv'>"+v+"</div>"}
     $("rpBody").innerHTML=row("Date",dt.getFullYear()+"-"+p(dt.getMonth()+1)+"-"+p(dt.getDate())+" "+p(dt.getHours())+":"+p(dt.getMinutes())+":"+p(dt.getSeconds()))+row("#",x.n)+row("Date asked",asked)+row("Time",tm);
-    $("rpDel").textContent=t("Delete");$("rpClose").textContent=t("Close");
+    $("rpShot").textContent=t("Screenshot");$("rpDel").textContent=t("Delete");$("rpClose").textContent=t("Close");
     $("rowPop").classList.add("open");
   }
+  $("rpShot").onclick=function(){
+    var e=rowSel;if(!e||e.length<6)return;
+    var q={kind:"date",y:+e[3],m:+e[4],d:+e[5],w:weekday(+e[3],+e[4],+e[5])};
+    var picked=(e.length>=8&&isFinite(+e[7]))?+e[7]:(e[2]?q.w:null);
+    var elapsed=(e.length>=7?e[6]/100:e[1]/10).toFixed(2);
+    $("rowPop").classList.remove("open");
+    openShot(q,picked,elapsed);
+  };
   $("rpClose").onclick=function(){$("rowPop").classList.remove("open")};
   $("rpDel").onclick=function(){
     ask(t("Delete this time? This cannot be undone."),t("Delete"),function(){
@@ -1932,7 +2180,7 @@ body{background:var(--bg)}
   function updTrain(){$("trainBtn").classList.toggle("on",!!cfg.training);$("trainBtn").setAttribute("aria-pressed",cfg.training?"true":"false")}
   function initCenturyRange(){
   }
-  function trShow(){var mode=document.querySelector("input[name=trmode]:checked").value;$("trDate").style.display=mode==="date"?"":"none";$("trCentury").style.display=mode==="century"?"":"none";$("trDaynum").style.display=mode==="daynum"?"":"none"}
+  function trShow(){var mode=document.querySelector("input[name=trmode]:checked").value;$("trDate").style.display=mode==="date"?"":"none";$("trMonths").style.display=(mode==="date"||mode==="month")?"":"none";$("trMonth").style.display=mode==="month"?"":"none";$("trCentury").style.display=mode==="century"?"":"none";$("trDaynum").style.display=mode==="daynum"?"":"none"}
   [].forEach.call(document.querySelectorAll("input[name=trmode]"),function(i){i.onchange=trShow});
   $("trainBtn").onclick=function(){
     var tr=cfg.train||{};initCenturyRange();
@@ -1954,6 +2202,7 @@ body{background:var(--bg)}
         if(yv===""&&!leapList(cfg.from,cfg.to).length){$("trErr").textContent=t("There are no leap years in this year range.");return}
       }
     }
+    if(mode==="month"&&!pend.length){$("trErr").textContent=t("Select at least one month.");return}
     var dsel2=[];if($("trDEasy").checked)dsel2.push("easy");if($("trDMedium").checked)dsel2.push("medium");if($("trDHard").checked)dsel2.push("hard");
     if(mode==="date"){
       if(!dsel2.length){$("trErr").textContent=t("Select at least one difficulty.");return}
@@ -1974,7 +2223,7 @@ body{background:var(--bg)}
 
   $("nextBtn").onclick=next;
   document.addEventListener("keydown",function(e){
-    if(["settings","explain","stats","confirm","trPop","dtPop","sprint","spRes","history","howto"].some(function(i){return $(i).classList.contains("open")}))return;
+    if(["settings","explain","stats","confirm","trPop","dtPop","sprint","spRes","history","howto","shotPop"].some(function(i){return $(i).classList.contains("open")}))return;
     if(e.key==="Enter"&&locked){next();return}
     if(e.key>="0"&&e.key<="6")answer(+e.key);
   });
@@ -2228,4 +2477,107 @@ i.hm.sk{box-shadow:0 0 0 1.5px var(--ink)}
 .daily.done .dbar i{background:var(--ok)}
 .topbar .metric:last-of-type{border-right:1px solid var(--line)}
 @media(max-width:600px){.topbar .stats{flex-wrap:wrap}.daily{flex:1 1 100%;padding:8px 6px 0}}
+</style>
+
+<style>
+/* ===== one look for every control (matches the Settings fields) ===== */
+select,#settings select,#settings #wheelStyle,#wheelStyle,#trDir,#dtM,#hiMode,.dtrow select,.hsel select{
+  appearance:none;-webkit-appearance:none;-moz-appearance:none;
+  width:100%;min-height:48px;padding:12px 42px 12px 14px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ada195' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 14px center/16px;
+  color:var(--ink);font:500 15px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;
+  box-shadow:inset 0 1px rgba(255,255,255,.025);cursor:pointer;
+  transition:border-color .18s,background-color .18s,box-shadow .18s;
+}
+#hiMode,.hsel select{width:auto;min-width:170px}
+select:hover,#trDir:hover,#dtM:hover,#hiMode:hover,#wheelStyle:hover{border-color:rgba(206,120,69,.55)}
+select option{background:#1d1712;color:var(--ink)}
+input[type=number],input[type=text],.dtrow input,textarea{
+  min-height:48px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
+  font:500 15px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;box-shadow:inset 0 1px rgba(255,255,255,.025);
+  transition:border-color .18s,background .18s,box-shadow .18s;
+}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input::placeholder,textarea::placeholder{color:rgba(173,161,149,.55)}
+input[type=number]:focus,input[type=text]:focus,textarea:focus,select:focus,#trDir:focus,#dtM:focus,#hiMode:focus,#wheelStyle:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash);
+}
+input[type=checkbox],input[type=radio]{
+  appearance:none;-webkit-appearance:none;-moz-appearance:none;flex:none;display:inline-grid;place-content:center;
+  width:20px;height:20px;margin:0;border:1px solid var(--line);background:var(--card);cursor:pointer;
+  box-shadow:inset 0 1px rgba(255,255,255,.03);transition:border-color .15s,background-color .15s,box-shadow .15s;
+}
+input[type=checkbox]{border-radius:6px}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]:checked{background:var(--accent) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1510' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>") center/14px no-repeat;border-color:var(--accent)}
+input[type=radio]:checked{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 5px,transparent 6px),var(--card)}
+input[type=checkbox]:hover,input[type=radio]:hover{border-color:rgba(206,120,69,.65)}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input:disabled,select:disabled,button:disabled{opacity:.45;cursor:default}
+/* scrollbars */
+*{scrollbar-width:thin;scrollbar-color:rgba(206,120,69,.38) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(206,120,69,.32);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:rgba(206,120,69,.55)}
+</style>
+
+<style>
+/* compact screenshot icon beside the explanation button */
+#shotBtn{flex:0 0 54px;width:54px;min-width:54px;min-height:54px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line-strong);border-radius:14px;background:rgba(255,255,255,.025);color:var(--ink);cursor:pointer;transition:border-color .18s,color .18s,background .18s}
+#shotBtn[hidden]{display:none}
+#shotBtn:hover{border-color:var(--accent);background:var(--accent-wash)}
+#shotBtn:active{transform:scale(.98)}
+@media(max-width:600px){#shotBtn{flex-basis:48px;width:48px;min-width:48px;min-height:48px}}
+#shotPop{position:fixed;inset:0;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;padding:18px;z-index:12}
+#shotPop.open{display:flex}
+#shotPop .box{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:460px;max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#shotPop .mt{font-size:19px;font-weight:700}
+#shotImg{display:block;width:100%;max-height:58vh;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#161310}
+#shotPop .btns{display:flex;gap:10px}
+#shotPop .btns button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+#shotPop .btns button:hover{border-color:var(--accent)}
+#shotPop .btns .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#shotPop .note{margin:0;min-height:16px}
+</style>
+
+<style>
+/* Month Doomsdays: replace the weekday wheel with four date choices in one row. */
+#wheel.month-mode{
+  width:min(820px,94vw);height:auto;min-height:0;aspect-ratio:auto;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,16px);
+  padding:0 6px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;overflow:visible;
+}
+#wheel.month-mode:before,#wheel.month-mode:after{display:none!important;content:none!important}
+#wheel.month-mode #mid{
+  position:static;inset:auto;grid-column:1/-1;min-height:88px;width:100%;margin:0;padding:0 8px;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:clamp(17px,3vw,23px);line-height:1.35;
+}
+#wheel.month-mode .n.month-choice{
+  position:relative;left:auto;top:auto;width:100%;height:clamp(76px,15vh,112px);margin:0;
+  border-radius:16px;font-size:clamp(30px,5.4vw,46px);line-height:1;
+}
+#wheel.month-mode .n.month-choice.ok{background:var(--ok);border-color:var(--ok);color:#10251b}
+#wheel.month-mode .n.month-choice.bad{background:var(--bad);border-color:var(--bad);color:#321713}
+@media(max-width:600px){
+  #wheel.month-mode{width:calc(100vw - 32px);gap:8px;padding:0 2px}
+  #wheel.month-mode #mid{min-height:70px;font-size:17px}
+  #wheel.month-mode .n.month-choice{height:clamp(68px,12vh,92px);border-radius:13px;font-size:clamp(26px,8vw,36px)}
+}
+#monthCalResult{width:min(430px,calc(100vw - 36px));padding:10px 12px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:-8px auto 0;flex:0 0 auto;}
+#monthCalResult[hidden]{display:none!important}
+#monthCalResult .calhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 6px;font-size:14px}
+#monthCalResult .calhead em{font-style:normal;color:var(--accent-bright)}
+#monthCalResult .calref{font-size:11px;color:var(--muted);white-space:nowrap}
+#monthCalResult .calkey{margin:0 2px 7px;font-size:11px}
+#monthCalResult .cal{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+#monthCalResult .cal b{font-size:10px}
+#monthCalResult .cal span{padding:4px 0;font-size:13px;border-width:1px;border-radius:6px}
+#monthCalResult .cal i{min-height:1px}
+@media(max-width:600px){
+  #monthCalResult{padding:8px 9px 10px;margin-top:-8px}
+  #monthCalResult .cal span{padding:3px 0;font-size:12px}
+}
 </style>
