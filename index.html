@@ -664,6 +664,29 @@ body{background:var(--bg)}
   .topbar #langBtn{margin-left:4px;padding-left:12px;padding-right:12px}
 }
 </style>
+<style>
+/* Responsive statistics table: reserve enough vertical space for several solves. */
+#stBody{min-width:0}
+#tbl.days{
+  box-sizing:border-box;
+  width:100%;
+  flex:0 0 clamp(190px,34vh,380px);
+  min-height:190px;
+  max-height:42vh;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+#tbl .tt{width:100%;min-width:540px;table-layout:auto}
+#tbl .tt th,#tbl .tt td{white-space:nowrap}
+@media(max-width:700px){
+  #stats{padding-left:10px;padding-right:10px}
+  #tbl.days{flex-basis:clamp(190px,36vh,300px);max-height:40vh}
+  #tbl .tt{min-width:510px;font-size:11px}
+  #tbl .tt th{padding:8px 9px}
+  #tbl .tt td{padding:8px 9px}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
