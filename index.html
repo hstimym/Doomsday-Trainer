@@ -687,6 +687,91 @@ body{background:var(--bg)}
   #tbl .tt td{padding:8px 9px}
 }
 </style>
+
+<style>
+/* Performance dashboard */
+#performance{position:fixed;inset:0;z-index:9;display:none;justify-content:center;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 0%,rgba(110,69,42,.13),transparent 38rem),var(--bg);padding:calc(env(safe-area-inset-top) + 22px) 18px max(22px,env(safe-area-inset-bottom))}
+#performance.open{display:flex}
+#performance .pfwrap{max-width:1180px;min-height:100%;height:max-content}
+#performance .sthead{width:100%;gap:12px}
+#perfClose,#perfBtn{min-height:40px;padding:8px 15px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--soft);font:600 12px Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#perfClose:hover,#perfBtn:hover{border-color:var(--accent);color:var(--ink)}
+#perfBody{display:flex;flex-direction:column;gap:14px;min-width:0;padding:2px 2px 24px}
+.pf-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pf-card{min-width:0;min-height:104px;padding:16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(43,34,26,.95),rgba(31,26,21,.95))}
+.pf-card b{display:block;color:var(--ink);font:650 clamp(20px,2.4vw,27px)/1.1 Inter,ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pf-card span,.pf-card small{display:block;margin-top:8px;color:var(--muted);font:650 10px/1.35 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.pf-card small{margin-top:5px;color:var(--soft);font-size:11px;font-weight:500;letter-spacing:0;text-transform:none}
+.pf-panel{min-width:0;padding:16px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.018)}
+.pf-panel h3{margin:0 0 14px;color:var(--soft);font:700 11px Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.pf-panel h4{margin:8px 0 10px;color:var(--muted);font:650 11px Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.pf-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:8px}
+.pf-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--soft)}
+.pf-row b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.pf-barrow{margin:10px 0}
+.pf-barlabel{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px;color:var(--soft);font:500 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif}
+.pf-barlabel span{min-width:0;overflow-wrap:anywhere}
+.pf-barlabel b{color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pf-track{height:8px;border-radius:20px;overflow:hidden;background:rgba(170,157,142,.15)}
+.pf-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#a85c36,#e49a65)}
+.pf-inline-metrics{display:flex;flex-wrap:wrap;gap:12px 26px}
+.pf-inline-metrics>div{display:flex;flex-direction:column;gap:5px}
+.pf-inline-metrics b{color:var(--ink);font-size:19px;font-variant-numeric:tabular-nums}
+.pf-inline-metrics span,.pf-note{color:var(--muted);font-size:11px;line-height:1.55}
+.pf-note{margin:10px 0 0}
+.pf-activity-chart{min-width:0;width:100%}
+.pf-activity-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.pf-chart-grid{stroke:var(--line);stroke-width:1;opacity:.72}
+.pf-chart-axis{fill:var(--muted);font:500 11px Inter,ui-sans-serif,system-ui,sans-serif}
+.pf-chart-value{fill:var(--soft);font:650 10px Inter,ui-sans-serif,system-ui,sans-serif}
+.pf-chart-bar{fill:rgba(196,125,79,.72);cursor:pointer;transition:fill .14s ease}
+.pf-chart-bar:hover{fill:rgba(220,145,96,.94)}
+.pf-chart-line{fill:none;stroke:#e6b278;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.pf-chart-dot{fill:#e6b278;stroke:var(--bg);stroke-width:2;pointer-events:none}
+.pf-chart-hit{fill:transparent;stroke:transparent;cursor:pointer;pointer-events:all}
+.pf-chart-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin-top:8px;color:var(--soft);font-size:11px}
+.pf-chart-legend span{display:inline-flex;align-items:center;gap:7px}
+.pf-legend-bar{display:inline-block;width:12px;height:12px;border-radius:3px;background:rgba(196,125,79,.85)}
+.pf-legend-line{display:inline-block;width:18px;height:3px;border-radius:4px;background:#e6b278}
+.pf-chart-hint{margin-top:7px;text-align:center;color:var(--muted);font-size:10px}
+
+/* Clear performance dashboard hierarchy and labelled metric tables */
+.pf-intro{padding:16px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.025)}
+.pf-intro-title{margin:0 0 11px;color:var(--ink);font:700 13px Inter,ui-sans-serif,system-ui,sans-serif}
+.pf-definitions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pf-definition{min-width:0;padding:11px 12px;border-radius:10px;background:rgba(255,255,255,.025)}
+.pf-definition b{display:block;color:var(--soft);font-size:12px;margin-bottom:5px}
+.pf-definition span{display:block;color:var(--muted);font-size:11px;line-height:1.55}
+.pf-section-label{margin:3px 0 -5px;color:var(--muted);font:700 10px Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.pf-card{display:flex;flex-direction:column;justify-content:center;gap:0}
+.pf-card b{line-height:1.15}
+.pf-card span{line-height:1.35}
+.pf-card small{line-height:1.5}
+.pf-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch}
+.pf-data-table{width:100%;min-width:520px;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.pf-data-table th,.pf-data-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.pf-data-table th{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;background:rgba(255,255,255,.025)}
+.pf-data-table th:first-child,.pf-data-table td:first-child{text-align:left}
+.pf-data-table td{color:var(--soft)}
+.pf-data-table td:first-child{color:var(--ink);font-weight:600}
+.pf-data-table tbody tr:last-child td{border-bottom:0}
+.pf-data-table .pf-emphasis{color:var(--ink);font-weight:700}
+.pf-panel-note{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.55}
+.pf-chart-axis-title{fill:var(--muted);font:600 10px Inter,ui-sans-serif,system-ui,sans-serif}
+@media(max-width:700px){
+  .pf-definitions{grid-template-columns:1fr;gap:7px}
+  .pf-definition{padding:9px 10px}
+  .pf-card{min-height:96px}
+  .pf-data-table{min-width:540px;font-size:11px}
+  .pf-data-table th,.pf-data-table td{padding:9px 10px}
+}
+@media(max-width:700px){#performance{padding:18px 10px max(16px,env(safe-area-inset-bottom))}#performance .pfwrap{gap:12px}.pf-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pf-card{min-height:88px;padding:12px}.pf-grid2{grid-template-columns:1fr;gap:8px}.pf-panel{padding:13px}.pf-chart-axis{font-size:12px}.pf-chart-value{font-size:11px}}
+/* Use the platform checkbox renderer in Settings: it repaints immediately on click in mobile webviews. */
+#settings .chk{cursor:pointer;touch-action:manipulation}
+#settings .chk input[type=checkbox]{appearance:auto!important;-webkit-appearance:checkbox!important;-moz-appearance:auto!important;width:20px!important;height:20px!important;min-width:20px;flex:0 0 20px;margin:0;accent-color:var(--accent);background:initial!important;border:initial!important;box-shadow:none!important;cursor:pointer;color-scheme:dark}
+@media(max-width:650px){#stats .sthb{gap:5px}#perfBtn,#histBtn,#stClose{min-height:36px;padding:7px 9px;font-size:11px}}
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -768,8 +853,15 @@ body{background:var(--bg)}
 
 <section id="stats">
   <div class="stwrap">
-    <div class="sthead"><h2>Statistics</h2><div class="sthb"><button id="histBtn">History</button><button id="stClose">Close</button></div></div>
+    <div class="sthead"><h2>Statistics</h2><div class="sthb"><button id="perfBtn">Performance</button><button id="histBtn">History</button><button id="stClose">Close</button></div></div>
     <div id="stBody"></div>
+  </div>
+</section>
+
+<section id="performance">
+  <div class="stwrap pfwrap">
+    <div class="sthead"><h2>Performance</h2><button id="perfClose">Close</button></div>
+    <div id="perfBody"></div>
   </div>
 </section>
 
@@ -889,6 +981,84 @@ body{background:var(--bg)}
     "Next Doomsday: {0} {1} ({2} days ahead; offset −{2}, difficulty +{2})": "Doomsday suivant : {0} {1} (dans {2} jours ; écart −{2}, difficulté +{2})",
     "Previous Doomsday: {0} {1} ({2} days earlier; offset +{2}, difficulty +{2})": "Doomsday précédent : {0} {1} (il y a {2} jours ; écart +{2}, difficulté +{2})"
   });
+  Object.assign(FR,{
+    "Performance":"Performance","Normal solves":"Résolutions normales","Training answers":"Réponses d'entraînement","Sprint runs":"Sprints","Overall accuracy":"Précision globale","Practice time":"Temps de pratique","Active days":"Jours actifs","Average response time":"Temps de réponse moyen","Recorded activity":"Activité enregistrée","Normal solve performance":"Résultats des résolutions normales","Accuracy by difficulty":"Précision par difficulté","Response time by difficulty":"Temps de réponse par difficulté","Most common weekday mistakes":"Erreurs de jour les plus fréquentes","Training performance by mode":"Résultats par mode d'entraînement","Month Doomsdays by date":"Doomsdays des mois par date","Sprint performance":"Résultats des sprints","Recent activity":"Activité récente","Last 8 weeks":"8 dernières semaines","Week":"Semaine","Attempts":"Tentatives","Accuracy":"Précision","Average":"Moyenne","Fastest":"Plus rapide","Correct":"Correctes","Incorrect":"Incorrectes","No data yet":"Pas encore de données","Detailed training records start from this update. Earlier Month Doomsday progress is shown separately.":"Les enregistrements détaillés des entraînements commencent avec cette mise à jour. La progression antérieure des Doomsdays des mois est affichée séparément.","Detailed training records start from this update.":"Les enregistrements détaillés des entraînements commencent avec cette mise à jour.","Date questions":"Dates","Mod 7":"Mod 7","Distance + mod 7":"Distance + mod 7","Century anchors":"Ancres des siècles","Day ↔ number":"Jour ↔ numéro","Month Doomsdays":"Doomsdays des mois","Weekday":"Jour de la semaine","No response-time samples":"Aucun temps de réponse enregistré","Timed":"Chronométrées","Untimed":"Non chronométrées","Perfect runs":"Séries parfaites","Best result":"Meilleur résultat","Run format":"Format","Total tracked time":"Temps total suivi","Training time":"Temps d'entraînement","Sprint time":"Temps de sprint","Normal solve time":"Temps des résolutions normales","By month":"Par mois","By weekday":"Par jour de la semaine","Performance notes":"Notes sur les données","Only activity recorded by this app is included. Older training modes did not store per-answer records.":"Seules les activités enregistrées par l'application sont incluses. Les anciens modes d'entraînement ne conservaient pas les réponses individuellement.","Recent answers":"Réponses récentes","Last 30 days":"30 derniers jours","All recorded":"Toutes les données enregistrées","No normal solves recorded yet.":"Aucune résolution normale enregistrée.","No detailed training answers recorded yet.":"Aucune réponse d'entraînement détaillée enregistrée.","No sprint runs recorded yet.":"Aucun sprint enregistré.","No Month Doomsday records yet.":"Aucun enregistrement de Doomsdays des mois.","Answer offset":"Écart de réponse","times":"fois","s":"s","min":"min","h":"h","Easy":"Facile","Medium":"Moyen","Hard":"Difficile","Sunday":"Dimanche","Monday":"Lundi","Tuesday":"Mardi","Wednesday":"Mercredi","Thursday":"Jeudi","Friday":"Vendredi","Saturday":"Samedi",
+    "Weekday answer offsets":"Écart des réponses de jour","1 weekday later":"1 jour de semaine plus tard","{0} weekdays later":"{0} jours de semaine plus tard","1 weekday earlier":"1 jour de semaine plus tôt","{0} weekdays earlier":"{0} jours de semaine plus tôt","Only incorrect normal date solves are counted. The offset compares the weekday you selected with the correct weekday.":"Seules les résolutions normales incorrectes sont comptées. L'écart compare le jour de semaine choisi avec le bon jour de semaine.","Recorded activities":"Activités enregistrées","Success rate":"Taux de réussite","Weekly activity and success rate chart":"Graphique hebdomadaire de l'activité et du taux de réussite","Oldest period":"Période la plus ancienne","Most recent period":"Période la plus récente","Bars count normal solves, recorded training answers and sprint runs. The line shows the share marked correct or perfect.":"Les barres comptent les résolutions normales, les réponses d'entraînement enregistrées et les sprints. La courbe indique la proportion de réponses correctes ou de sprints parfaits."
+  });
+
+  Object.assign(FR,{
+    "How to read this dashboard":"Comment lire ce tableau de bord",
+    "Accuracy is correct answers divided by all recorded attempts. For example, 8 correct out of 10 attempts = 80%.":"La précision correspond au nombre de bonnes réponses divisé par le nombre total de tentatives enregistrées. Exemple : 8 bonnes réponses sur 10 = 80 %.",
+    "Average response time is the mean of saved answer durations. It includes correct and incorrect answers; only answers with a recorded duration are included.":"Le temps de réponse moyen est la moyenne des durées enregistrées. Il inclut les bonnes et les mauvaises réponses ; seules les réponses avec une durée enregistrée sont prises en compte.",
+    "A dash means there are not enough recorded data for that metric.":"Un tiret signifie qu'il n'y a pas assez de données enregistrées pour cette mesure.",
+    "Overview":"Vue d'ensemble",
+    "Normal date attempts":"Tentatives de résolution normales",
+    "Detailed training answers":"Réponses d'entraînement détaillées",
+    "Correct: {0} of {1} attempts":"{0} bonnes réponses sur {1} tentatives",
+    "Correct: {0} of {1} recorded answers":"{0} bonnes réponses sur {1} réponses enregistrées",
+    "Accuracy: {0}":"Précision : {0}",
+    "Average time per normal solve":"Temps moyen par résolution normale",
+    "{0} recorded durations; correct and incorrect answers included":"{0} durées enregistrées ; bonnes et mauvaises réponses incluses",
+    "Fastest recorded answer: {0}":"Réponse enregistrée la plus rapide : {0}",
+    "Sum of normal solves, training and sprints":"Somme des résolutions normales, des entraînements et des sprints",
+    "Calendar days with at least one recorded activity":"Jours calendaires avec au moins une activité enregistrée",
+    "Difficulty":"Difficulté",
+    "Attempts":"Tentatives",
+    "Correct":"Bonnes réponses",
+    "Accuracy":"Précision",
+    "Average answer time":"Temps de réponse moyen",
+    "Month":"Mois",
+    "Weekday":"Jour de la semaine",
+    "Weekday error size":"Écart des mauvaises réponses de jour",
+    "Offset from the correct weekday":"Écart par rapport au bon jour de semaine",
+    "Incorrect answers":"Mauvaises réponses",
+    "Only incorrect normal date answers are included. “1 weekday earlier” means your selected weekday is one position before the correct weekday; “later” means one position after.":"Seules les réponses incorrectes aux dates normales sont prises en compte. « 1 jour de semaine plus tôt » signifie que le jour choisi précède d'une position le bon jour ; « plus tard » signifie qu'il le suit d'une position.",
+    "Average time is calculated only from answers with a saved duration. It includes correct and incorrect answers.":"Le temps moyen est calculé uniquement à partir des réponses dont la durée a été enregistrée. Il inclut les bonnes et les mauvaises réponses.",
+    "Mode":"Mode",
+    "Recorded answers":"Réponses enregistrées",
+    "Average time (recorded answers only)":"Temps moyen (réponses chronométrées enregistrées)",
+    "These detailed training records begin with this update. Earlier Month Doomsday totals are shown separately below; old totals do not contain individual answer times.":"Ces enregistrements détaillés d'entraînement commencent avec cette mise à jour. Les anciens totaux des Doomsdays des mois sont affichés séparément ci-dessous ; ils ne contiennent pas la durée de chaque réponse.",
+    "Month / date":"Mois / date",
+    "Sprint format":"Format du sprint",
+    "Runs played":"Sprints effectués",
+    "Perfect question runs":"Sprints de questions parfaits",
+    "Best result":"Meilleur résultat",
+    "For question sprints, a perfect run means every answer was correct. Timed sprints are ranked by the number of correct answers, not by a success percentage.":"Pour les sprints à nombre de questions fixe, une série parfaite signifie que toutes les réponses étaient correctes. Les sprints chronométrés sont classés selon le nombre de bonnes réponses, et non selon un pourcentage de réussite.",
+    "Time spent by activity":"Temps consacré à chaque activité",
+    "Activity":"Activité",
+    "Total time":"Temps total",
+    "Practice time is the sum of normal-solve time, training time and sprint time.":"Le temps de pratique est la somme du temps des résolutions normales, des entraînements et des sprints.",
+    "Activities (count)":"Activités (nombre)",
+    "Answer accuracy (%)":"Précision des réponses (%)",
+    "The bars count all recorded activities that week: normal answers, detailed training answers and sprint runs. The line shows the accuracy of normal and detailed training answers only. Sprint runs are not included in the line because a run is not an individual answer.":"Les barres indiquent le nombre d'activités enregistrées pendant la semaine. La courbe indique le taux de bonnes réponses des résolutions normales et des réponses d'entraînement enregistrées, ainsi que le taux de séries parfaites des sprints à nombre de questions fixe. Les sprints chronométrés sont exclus de la courbe, car le nombre total de questions n'est pas enregistré.",
+    "No recorded duration":"Aucune durée enregistrée",
+    "Normal date solves":"Résolutions normales",
+    "Training":"Entraînement",
+    "Sprints":"Sprints",
+    "Recorded activity days":"Jours avec activité enregistrée",
+    "Total recorded activities":"Nombre total d'activités enregistrées",
+    "Correct / attempts":"Bonnes réponses / tentatives",
+    "Not applicable":"Non applicable"
+  });
+
+  Object.assign(FR,{
+    "Correct / attempts":"Bonnes réponses / tentatives",
+    "Accuracy and average answer time by difficulty":"Précision et temps moyen par difficulté",
+    "Results by month":"Résultats par mois",
+    "Results by weekday":"Résultats par jour de semaine",
+    "No incorrect weekday answers recorded.":"Aucune erreur de jour de semaine enregistrée.",
+    "Run formats recorded: {0}":"Formats de sprint enregistrés : {0}",
+    "{0} correct out of {1} attempts":"{0} bonnes réponses sur {1} tentatives",
+    "{0} correct out of {1} recorded answers":"{0} bonnes réponses sur {1} réponses enregistrées",
+    "Accuracy: {0}":"Précision : {0}",
+    "Fastest recorded answer: {0}":"Réponse enregistrée la plus rapide : {0}",
+    "Average time per normal solve":"Temps moyen par résolution normale",
+    "No incorrect weekday answers recorded.":"Aucune erreur de jour de semaine enregistrée."
+  });
+  Object.assign(FR,{
+    "Answer accuracy (%)":"Précision des réponses (%)",
+    "The bars count all recorded activities that week: normal answers, detailed training answers and sprint runs. The line shows the accuracy of normal and detailed training answers only. Sprint runs are not included in the line because a run is not an individual answer.":"Les barres comptent toutes les activités enregistrées pendant la semaine : réponses normales, réponses détaillées d'entraînement et sprints. La courbe indique uniquement la précision des réponses normales et des réponses détaillées d'entraînement. Les sprints ne figurent pas dans la courbe, car une série n'est pas une réponse individuelle."
+  });
   function t(s){var r=(lang==="fr"&&FR.hasOwnProperty(s))?FR[s]:s;for(var i=1;i<arguments.length;i++)r=r.split("{"+(i-1)+"}").join(arguments[i]);return r}
   function setLangVars(){lang=cfg.lang==="fr"?"fr":"en";DAYS=DAY_L[lang];MONTHS=MON_L[lang]}
   function tr(root){
@@ -928,7 +1098,7 @@ body{background:var(--bg)}
     $("timebox").style.display=cfg.timer?"":"none";applyLang();
   }
   var cfg={from:1800,to:2199,names:false,namesOnly:false,showDiff:true,dailyOn:false,dailyMin:15,wheelStyle:"ring",timer:false,allSolves:false,gOn:false,gOk:false,lang:"en",cfgAt:0,hideDots:false,avgs:[10],train:{mode:"date",year:"",months:[0,1,2,3,4,5,6,7,8,9,10,11]}};
-  var st={right:0,total:0,streak:0,log:[],epoch:0,dev:null,best:0,del:[],sprint:{q10:null,m1:0},sprintLog:[],tdays:{},monthPractice:{}};
+  var st={right:0,total:0,streak:0,log:[],epoch:0,dev:null,best:0,del:[],sprint:{q10:null,m1:0},sprintLog:[],tdays:{},monthPractice:{},trainLog:[]};
   var ME="";
   try{ME=localStorage.getItem("dd_dev")||"";if(!ME){ME=Math.random().toString(36).slice(2,10);localStorage.setItem("dd_dev",ME)}}catch(e){}
   if(!ME)ME=Math.random().toString(36).slice(2,10);
@@ -956,6 +1126,7 @@ body{background:var(--bg)}
       if(!Array.isArray(st.sprintLog)) st.sprintLog=[];
       if(!st.tdays||typeof st.tdays!=="object"||Array.isArray(st.tdays)) st.tdays={};
       st.monthPractice=monthPracticeMerge(st.monthPractice,null);
+      st.trainLog=trainingLogMerge(st.trainLog,null);
       ensureDev();
     }catch(e){}
     cfg.wheelStyle=cfg.wheelStyle==="fan"?"fan":"ring";
@@ -1069,7 +1240,7 @@ body{background:var(--bg)}
     wheel.classList.add("locked");
   }
   var qId=0,menuPend=null,menusOpenBefore=false;
-  var MENU_IDS=["settings","stats","history","howto","sprint","trPop","dtPop","chPop","monPop","rowPop","confirm"];
+  var MENU_IDS=["settings","stats","performance","history","howto","sprint","trPop","dtPop","chPop","monPop","rowPop","confirm"];
   function anyMenuOpen(){return MENU_IDS.some(function(id){var e=$(id);return e&&e.classList.contains("open")})}
   function menusChanged(){
     var open=anyMenuOpen();
@@ -1153,6 +1324,37 @@ body{background:var(--bg)}
       });
     });
     return out;
+  }
+  // Detailed per-answer training history, merged by stable event id across devices.
+  // Older saves simply have no trainLog; their aggregate Month Doomsday counters remain intact.
+  function trainingLogMerge(a,b){
+    var seen={},out=[];
+    [a,b].forEach(function(list){
+      if(!Array.isArray(list))return;
+      list.forEach(function(e){
+        if(!e||typeof e!=="object"||typeof e.id!=="string"||!isFinite(+e.ts)||!e.mode)return;
+        if(seen[e.id])return;seen[e.id]=1;
+        var clean={id:e.id,ts:+e.ts,mode:String(e.mode),kind:String(e.kind||e.mode),ok:e.ok?1:0,ms:e.ms==null?null:(isFinite(+e.ms)&&+e.ms>=0?+e.ms:null),answer:e.answer==null?null:+e.answer,expected:e.expected==null?null:+e.expected};
+        ["year","month","day","monthKey","number","x","z","century"].forEach(function(k){if(e[k]!=null&&isFinite(+e[k]))clean[k]=+e[k]});
+        if(e.direction!=null)clean.direction=String(e.direction);
+        out.push(clean);
+      });
+    });
+    out.sort(function(x,y){return x.ts-y.ts});
+    return out.slice(-10000);
+  }
+  function recordTrainingPerformance(q,picked,correct,elapsed){
+    if(!q||!cfg.training||sprint)return;
+    var mode=(cfg.train&&cfg.train.mode)||q.kind||"date",stamp=Date.now(),ms=(isFinite(elapsed)&&elapsed>=0&&elapsed<=300)?Math.round(elapsed*1000):null;
+    var e={id:ME+"-"+stamp+"-"+Math.random().toString(36).slice(2,9),ts:stamp,mode:mode,kind:q.kind||mode,ok:correct?1:0,ms:ms,answer:isFinite(+picked)?+picked:null,expected:isFinite(+q.w)?+q.w:null};
+    if(q.kind==="date"){e.year=+q.y;e.month=+q.m;e.day=+q.d}
+    else if(q.kind==="month"){e.monthKey=+q.monthKey;e.day=+q.w}
+    else if(q.kind==="mod"){e.number=+q.a}
+    else if(q.kind==="dist"){e.x=+q.x;e.z=+q.z}
+    else if(q.kind==="century"){e.century=+q.c}
+    else if(q.kind==="daynum"){e.direction=q.dir}
+    if(!Array.isArray(st.trainLog))st.trainLog=[];
+    st.trainLog.push(e);if(st.trainLog.length>10000)st.trainLog.splice(0,st.trainLog.length-10000);
   }
   function monthPracticeTotals(monthKey,day){
     var devices=(st.monthPractice||{})[monthKey+"-"+day]||{},wrong=0,right=0,history=[];
@@ -1752,12 +1954,12 @@ body{background:var(--bg)}
     if(sprint){spAnswer(n);return}
     lastPick=n;
     if(cur.kind==="date"&&n===cur.w)$("shotBtn").hidden=false;
-    if(cfg.training){var elT=(performance.now()-t0)/1000;if(elT<=300)addTrainTime(elT)}
     locked=true;wheel.classList.add("locked");clearInterval(timer);
     var elapsed=(performance.now()-t0)/1000;
     var secs=elapsed.toFixed(1);
     $("time").textContent=secs+"s";
     var pickedBtn=answerButton(n),correctBtn=answerButton(cur.w),correct=n===cur.w;
+    if(cfg.training){if(elapsed<=300)addTrainTime(elapsed);recordTrainingPerformance(cur,n,correct,elapsed)}
     var counted=false;
     // Only normal date solves are stored here. Timed solves are always kept,
     // including those over 60s. Untimed solves are kept for overall time and
@@ -1930,8 +2132,8 @@ body{background:var(--bg)}
   function gMerge(rm){
     var le=st.epoch||0,re=+rm.e||0,rdev=(rm.dev&&typeof rm.dev==="object")?rm.dev:{};
     if(re>le){
-      var localMonthPractice=st.monthPractice;
-      st={right:0,total:0,streak:0,log:gClean(rm.l),epoch:re,dev:rdev,best:+rm.b||0,del:Array.isArray(rm.d)?rm.d:[],sprint:spMerge(null,rm.sp),sprintLog:Array.isArray(rm.sl)?rm.sl.slice(-300):[],tdays:tdMerge(null,rm.td),monthPractice:monthPracticeMerge(localMonthPractice,rm.mp)};
+      var localMonthPractice=st.monthPractice,localTrainLog=st.trainLog;
+      st={right:0,total:0,streak:0,log:gClean(rm.l),epoch:re,dev:rdev,best:+rm.b||0,del:Array.isArray(rm.d)?rm.d:[],sprint:spMerge(null,rm.sp),sprintLog:Array.isArray(rm.sl)?rm.sl.slice(-300):[],tdays:tdMerge(null,rm.td),monthPractice:monthPracticeMerge(localMonthPractice,rm.mp),trainLog:trainingLogMerge(localTrainLog,rm.tl)};
       ensureDev();
     }else if(re===le){
       var seen={},add=[];
@@ -1944,6 +2146,7 @@ body{background:var(--bg)}
       (function(){var seen={},out2=[];(st.sprintLog||[]).concat(Array.isArray(rm.sl)?rm.sl:[]).forEach(function(x){var k=x[0]+"_"+x[1]+"_"+x[2];if(!seen[k]){seen[k]=1;out2.push(x)}});out2.sort(function(a,b){return a[0]-b[0]});st.sprintLog=out2.slice(-300)})();
       st.tdays=tdMerge(st.tdays,rm.td);
       st.monthPractice=monthPracticeMerge(st.monthPractice,rm.mp);
+      st.trainLog=trainingLogMerge(st.trainLog,rm.tl);
       var dk={};(st.del||[]).concat(Array.isArray(rm.d)?rm.d:[]).forEach(function(k){dk[k]=1});
       st.del=Object.keys(dk).slice(-3000);
       st.log=st.log.filter(function(x){return !dk[x[0]+"_"+x[1]+"_"+x[2]]});
@@ -1968,7 +2171,7 @@ body{background:var(--bg)}
       }
       try{localStorage.setItem("dd_st",JSON.stringify(st))}catch(e){}
       updateStats();
-      var data=JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,dev:st.dev,b:st.best||0,c:cfgPart(),ca:cfg.cfgAt||0,d:st.del||[],sp:st.sprint,sl:st.sprintLog,td:st.tdays,mp:st.monthPractice});
+      var data=JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,dev:st.dev,b:st.best||0,c:cfgPart(),ca:cfg.cfgAt||0,d:st.del||[],sp:st.sprint,sl:st.sprintLog,td:st.tdays,mp:st.monthPractice,tl:st.trainLog});
       if(id){
         await gCall(GAPI+"/upload/drive/v3/files/"+id+"?uploadType=media","PATCH",data,"application/json");
       }else{
@@ -2054,7 +2257,7 @@ body{background:var(--bg)}
   $("cfYes").onclick=function(){var f=onYes;onYes=null;$("confirm").classList.remove("open");if(f)f()};
   $("reset").onclick=function(){
     ask(t("Reset your score, streak and timing log? This cannot be undone."),t("Reset"),function(){
-      st={right:0,total:0,streak:0,log:[],epoch:Math.floor(Date.now()/1000),dev:null,best:0,del:[],sprint:st.sprint,sprintLog:st.sprintLog,tdays:st.tdays,monthPractice:st.monthPractice};ensureDev();save();updateStats();
+      st={right:0,total:0,streak:0,log:[],epoch:Math.floor(Date.now()/1000),dev:null,best:0,del:[],sprint:st.sprint,sprintLog:st.sprintLog,tdays:st.tdays,monthPractice:st.monthPractice,trainLog:st.trainLog};ensureDev();save();updateStats();
     });
   };
 
@@ -2062,7 +2265,7 @@ body{background:var(--bg)}
   function bkMsg(t){$("bkmsg").textContent=t}
   $("exp").onclick=function(){
     var ta=$("bk");
-    ta.value="DDT1:"+btoa(JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,b:st.best||0,c:cfgPart(),sp:st.sprint,sl:st.sprintLog,td:st.tdays,mp:st.monthPractice}));
+    ta.value="DDT1:"+btoa(JSON.stringify({r:st.right,t:st.total,s:st.streak,l:st.log,e:st.epoch,b:st.best||0,c:cfgPart(),sp:st.sprint,sl:st.sprintLog,td:st.tdays,mp:st.monthPractice,tl:st.trainLog}));
     ta.focus();ta.select();
     var ok=false;try{ok=document.execCommand("copy")}catch(e){}
     bkMsg(t(ok?"Code copied. Keep it somewhere safe, such as a note to yourself.":"Code ready. Select all and copy it."));
@@ -2079,7 +2282,7 @@ body{background:var(--bg)}
     var timedCount=L.filter(isTimedLog).length;
     ask(t("Replace the stats on this device with the imported ones ({0} answers, {1} timed)?",d.t,timedCount),t("Import"),function(){
       if(d.c){applyCfg(d.c);cfg.cfgAt=Date.now()}
-      st={right:d.r,total:d.t,streak:+d.s||0,log:L,epoch:Math.floor(Date.now()/1000),dev:null,best:+d.b||0,del:[],sprint:spMerge((d.sp&&typeof d.sp==="object")?d.sp:null,null),sprintLog:Array.isArray(d.sl)?d.sl:[],tdays:(d.td&&typeof d.td==="object")?d.td:{},monthPractice:monthPracticeMerge(d.mp,null)};ensureDev();save();updateStats();bkMsg(t("Imported."));
+      st={right:d.r,total:d.t,streak:+d.s||0,log:L,epoch:Math.floor(Date.now()/1000),dev:null,best:+d.b||0,del:[],sprint:spMerge((d.sp&&typeof d.sp==="object")?d.sp:null,null),sprintLog:Array.isArray(d.sl)?d.sl:[],tdays:(d.td&&typeof d.td==="object")?d.td:{},monthPractice:monthPracticeMerge(d.mp,null),trainLog:trainingLogMerge(d.tl,null)};ensureDev();save();updateStats();bkMsg(t("Imported."));
     });
   };
 
@@ -2296,6 +2499,175 @@ body{background:var(--bg)}
     if(full){zoom=null;updateTotal();buildRows();drawTable();drawChart()}else drawChart(chartCenter());
   };
   $("chDone").onclick=function(){$("chPop").classList.remove("open")};
+  function perfDuration(sec){
+    if(!isFinite(sec)||sec<0)return "–";
+    if(sec<60)return sec.toFixed(1)+"s";
+    if(sec<3600)return (sec/60).toFixed(1)+" "+t("min");
+    return (sec/3600).toFixed(1)+" "+t("h");
+  }
+  function perfPct(ok,total){return total?Math.round(ok/total*100)+"%":"–"}
+  function perfBarRows(items,metric,max){
+    if(!items.length)return "<p class='empty'>"+t("No data yet")+"</p>";
+    var mx=max||Math.max.apply(null,items.map(function(x){return +x[metric]||0}))||1,h="";
+    items.forEach(function(x){var v=+x[metric]||0,w=Math.max(0,Math.min(100,v/mx*100));h+="<div class='pf-barrow'><div class='pf-barlabel'><span>"+x.label+"</span><b>"+x.value+"</b></div><div class='pf-track'><i style='width:"+w.toFixed(1)+"%'></i></div></div>"});
+    return h;
+  }
+  function perfWeekdayOffsetLabel(offset){
+    var n=Math.abs(+offset);
+    if(offset>0)return n===1?t("1 weekday later"):t("{0} weekdays later",n);
+    return n===1?t("1 weekday earlier"):t("{0} weekdays earlier",n);
+  }
+  function perfIsoWeekInfo(dayNumber){
+    // ISO-8601 week: weeks start Monday and week 01 contains January 4.
+    var date=new Date(dayNumber*86400000),mondayIndex=(date.getUTCDay()+6)%7;
+    var thursday=new Date((dayNumber+3-mondayIndex)*86400000),isoYear=thursday.getUTCFullYear();
+    var jan4=Math.floor(Date.UTC(isoYear,0,4)/86400000),jan4Index=(new Date(jan4*86400000).getUTCDay()+6)%7;
+    var week1Monday=jan4-jan4Index;
+    return {year:isoYear,week:Math.floor((dayNumber-week1Monday)/7)+1};
+  }
+  var perfTips=[];
+  var perfTipEl=document.createElement("div");perfTipEl.id="pfTip";$("performance").appendChild(perfTipEl);
+  function addPerfTip(title,detail){perfTips.push({a:title,b:detail||""});return perfTips.length-1}
+  function hidePerfTip(){perfTipEl.style.display="none"}
+  function showPerfTip(el){
+    var item=el&&perfTips[+el.getAttribute("data-pfti")];
+    if(!item){hidePerfTip();return}
+    perfTipEl.textContent="";
+    var title=document.createElement("div");title.className="tl";title.textContent=item.a;perfTipEl.appendChild(title);
+    if(item.b){var detail=document.createElement("div");detail.className="tb";detail.textContent=item.b;perfTipEl.appendChild(detail)}
+    perfTipEl.style.display="block";
+    var rc=el.getBoundingClientRect(),tw=perfTipEl.offsetWidth,th=perfTipEl.offsetHeight,vw=window.innerWidth;
+    var lx=Math.max(8,Math.min(rc.left+rc.width/2-tw/2,vw-tw-8)),ty=rc.top-th-10;if(ty<8)ty=rc.bottom+10;
+    perfTipEl.style.left=lx+"px";perfTipEl.style.top=ty+"px";
+  }
+  function perfTipTarget(e){return e.target.closest?e.target.closest("[data-pfti]"):null}
+  $("perfBody").addEventListener("mouseover",function(e){var el=perfTipTarget(e);if(el)showPerfTip(el);else hidePerfTip()});
+  $("perfBody").addEventListener("mouseleave",hidePerfTip);
+  $("perfBody").addEventListener("click",function(e){var el=perfTipTarget(e);if(el)showPerfTip(el);else hidePerfTip()});
+  $("performance").addEventListener("scroll",hidePerfTip,true);
+  window.addEventListener("resize",hidePerfTip);
+  function perfActivityChart(weeks){
+    perfTips=[];
+    if(!weeks.some(function(w){return w.n>0}))return "<p class='empty'>"+t("No data yet")+"</p>";
+    var W=840,H=306,L=48,R=48,T=44,B=54,PW=W-L-R,PH=H-T-B,step=PW/8;
+    var maxN=Math.max.apply(null,weeks.map(function(w){return w.n}))||1,axisMax=Math.max(4,Math.ceil(maxN/4)*4),barW=Math.min(40,step*.48),svg="",pts=[],bars="";
+    svg+="<text x='"+L+"' y='13' class='pf-chart-axis-title'>"+t("Activities (count)")+"</text>";
+    svg+="<text x='"+(W-R)+"' y='13' text-anchor='end' class='pf-chart-axis-title'>"+t("Answer accuracy (%)")+"</text>";
+    for(var tick=0;tick<=4;tick++){
+      var val=axisMax*tick/4,y=T+PH-PH*tick/4;
+      svg+="<line x1='"+L+"' y1='"+y.toFixed(1)+"' x2='"+(W-R)+"' y2='"+y.toFixed(1)+"' class='pf-chart-grid'/>";
+      svg+="<text x='"+(L-10)+"' y='"+(y+4).toFixed(1)+"' text-anchor='end' class='pf-chart-axis'>"+Math.round(val)+"</text>";
+      svg+="<text x='"+(W-R+10)+"' y='"+(y+4).toFixed(1)+"' text-anchor='start' class='pf-chart-axis'>"+(tick*25)+"%</text>";
+    }
+    weeks.forEach(function(w,i){
+      var cx=L+step*(i+.5),bh=PH*(w.n/axisMax),by=T+PH-bh,pct=w.rateN?(w.r/w.rateN*100):null;
+      var weekName="W"+("0"+w.isoWeek).slice(-2),weekTitle=t("Week")+" "+weekName+" ("+w.isoYear+")";
+      var barDetail=t("Recorded activities")+": "+w.n+(pct==null?" · "+t("No answer-accuracy data"):" · "+t("Answer accuracy (%)")+": "+Math.round(pct)+"% ("+w.r+" / "+w.rateN+")");
+      var barTip=addPerfTip(weekTitle,barDetail);
+      bars+="<rect data-pfti='"+barTip+"' x='"+(cx-barW/2).toFixed(1)+"' y='"+by.toFixed(1)+"' width='"+barW.toFixed(1)+"' height='"+Math.max(0,bh).toFixed(1)+"' rx='5' class='pf-chart-bar'/>";
+      // Reserve chart headroom so the count label is always clearly above the bar, even at max height.
+      svg+="<text x='"+cx.toFixed(1)+"' y='"+(by-8).toFixed(1)+"' text-anchor='middle' class='pf-chart-value'>"+w.n+"</text>";
+      svg+="<text x='"+cx.toFixed(1)+"' y='"+(H-22)+"' text-anchor='middle' class='pf-chart-axis'>"+weekName+"</text>";
+      if(pct!=null){
+        var lineTip=addPerfTip(weekTitle,t("Answer accuracy (%)")+": "+Math.round(pct)+"% ("+w.r+" / "+w.rateN+")");
+        pts.push({x:cx,y:T+PH-PH*pct/100,pct:pct,tip:lineTip});
+      }
+    });
+    var path="";pts.forEach(function(p,i){path+=(i?" L ":"M ")+p.x.toFixed(1)+" "+p.y.toFixed(1)});
+    var line=path?"<path d='"+path+"' class='pf-chart-line'/>":"";
+    var dots=pts.map(function(p){return "<circle cx='"+p.x.toFixed(1)+"' cy='"+p.y.toFixed(1)+"' r='11' class='pf-chart-hit' data-pfti='"+p.tip+"'/><circle cx='"+p.x.toFixed(1)+"' cy='"+p.y.toFixed(1)+"' r='4.5' class='pf-chart-dot' pointer-events='none'/>"}).join("");
+    return "<div class='pf-activity-chart'><svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+t("Weekly activity and success rate chart")+"'>"+svg+bars+line+dots+"</svg><div class='pf-chart-legend'><span><i class='pf-legend-bar'></i>"+t("Activities (count)")+"</span><span><i class='pf-legend-line'></i>"+t("Answer accuracy (%)")+"</span></div><div class='pf-chart-hint'>"+t("Oldest period")+" · "+t("Most recent period")+"</div></div>";
+  }
+  function perfPanel(title,content,note){return "<section class='pf-panel'><h3>"+title+"</h3>"+content+(note?"<p class='pf-panel-note'>"+note+"</p>":"")+"</section>"}
+  function perfCard(value,label,sub){return "<div class='pf-card'><b>"+value+"</b><span>"+label+"</span>"+(sub?"<small>"+sub+"</small>":"")+"</div>"}
+  function perfDataTable(headers,rows,emptyMessage){
+    if(!rows.length)return "<p class='empty'>"+(emptyMessage||t("No data yet"))+"</p>";
+    var h="<div class='pf-table-wrap'><table class='pf-data-table'><thead><tr>";
+    headers.forEach(function(label,i){h+="<th"+(i===0?"":" class='num'")+">"+label+"</th>"});
+    h+="</tr></thead><tbody>";
+    rows.forEach(function(row){h+="<tr>";row.forEach(function(value,i){h+="<td"+(i===0?"":" class='pf-emphasis'")+">"+(value==null?"–":value)+"</td>"});h+="</tr>"});
+    return h+"</tbody></table></div>";
+  }
+  function renderPerformance(){
+    var body=$("perfBody");if(!body)return;
+    var normal=(st.log||[]).filter(isSolveTimeLog),train=Array.isArray(st.trainLog)?st.trainLog:[],sprints=Array.isArray(st.sprintLog)?st.sprintLog:[],td=tdayTotals();
+    var nRight=0,nMs=0,nFast=Infinity,nTimeN=0;
+    normal.forEach(function(e){if(e[2])nRight++;var sec=T(e);if(isFinite(sec)&&sec>=0){nMs+=sec;nTimeN++;if(sec<nFast)nFast=sec}});
+    var tRight=0,modeData={};
+    train.forEach(function(e){var k=e.mode||"date",a=modeData[k]||(modeData[k]={n:0,r:0,ms:0,tn:0});a.n++;if(e.ok)a.r++;if(e.ms!=null&&isFinite(+e.ms)){a.ms+=+e.ms;a.tn++}if(e.ok)tRight++});
+    var mPractice={};Object.keys(st.monthPractice||{}).forEach(function(key){var z=key.split("-"),mk=+z[0],day=+z[1];if(!isFinite(mk)||!isFinite(day))return;var a={n:0,r:0};Object.keys(st.monthPractice[key]||{}).forEach(function(dev){var v=st.monthPractice[key][dev]||{};a.n+=(+v.w||0)+(+v.r||0);a.r+=(+v.r||0)});if(a.n)mPractice[key]={monthKey:mk,day:day,n:a.n,r:a.r}});
+    var sprintData={};sprints.forEach(function(e){if(!Array.isArray(e)||e.length<4||!e[1])return;var k=e[1],a=sprintData[k]||(sprintData[k]={n:0,perfect:0,best:k.charAt(0)==="q"?Infinity:0});a.n++;if(e[3])a.perfect++;if(k.charAt(0)==="q"){if(e[3]&&+e[2]<a.best)a.best=+e[2]}else if(+e[2]>a.best)a.best=+e[2]});
+    var trainSec=0;Object.keys(td).forEach(function(k){trainSec+=td[k].sec});
+    var sprintSec=0;sprints.forEach(function(e){if(e[1]&&e[1].charAt(0)==="q")sprintSec+=(+e[2]||0)/1000;else if(e[1])sprintSec+=Math.max(0,+e[1].slice(1)||0)*60});
+    var normalSec=nMs,allSec=normalSec+trainSec+sprintSec;
+    var active={};normal.forEach(function(e){active[dayKey(e[0])]=1});train.forEach(function(e){active[dayKey(e.ts/1000)]=1});sprints.forEach(function(e){active[dayKey(e[0])]=1});Object.keys(td).forEach(function(k){active[k]=1});
+    var days=Object.keys(active).length,totalEvents=normal.length+train.length+sprints.length;
+
+    // Last eight ISO calendar weeks. Timed sprints count as activity, but are omitted from
+    // the success-rate denominator because their total attempted questions are not stored.
+    var weeks=[],now=new Date(),todayDay=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+    var todayWeekday=(new Date(todayDay*86400000).getUTCDay()+6)%7,mondayThisWeek=todayDay-todayWeekday;
+    for(var wi=7;wi>=0;wi--){var start=mondayThisWeek-wi*7,end=start+6,weekInfo=perfIsoWeekInfo(start);weeks.push({start:start,end:end,isoYear:weekInfo.year,isoWeek:weekInfo.week,n:0,r:0,rateN:0})}
+    function addTrend(ts,ok,rateable){var date=new Date(ts*1000);if(!isFinite(date.getTime()))return;var dn=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000),ix=weeks.findIndex(function(w){return dn>=w.start&&dn<=w.end});if(ix>=0){weeks[ix].n++;if(rateable){weeks[ix].rateN++;if(ok)weeks[ix].r++}}}
+    normal.forEach(function(e){addTrend(e[0],!!e[2],true)});train.forEach(function(e){addTrend(e.ts/1000,!!e.ok,true)});sprints.forEach(function(e){addTrend(e[0],!!e[3],!!(e[1]&&e[1].charAt(0)==="q"))});
+    var h="<section class='pf-intro'><div class='pf-intro-title'>"+t("How to read this dashboard")+"</div><div class='pf-definitions'>"+
+      "<div class='pf-definition'><b>"+t("Accuracy")+"</b><span>"+t("Accuracy is correct answers divided by all recorded attempts. For example, 8 correct out of 10 attempts = 80%.")+"</span></div>"+
+      "<div class='pf-definition'><b>"+t("Average response time")+"</b><span>"+t("Average response time is the mean of saved answer durations. It includes correct and incorrect answers; only answers with a recorded duration are included.")+"</span></div>"+
+      "<div class='pf-definition'><b>–</b><span>"+t("A dash means there are not enough recorded data for that metric.")+"</span></div></div></section>"+
+      "<div class='pf-section-label'>"+t("Overview")+"</div><div class='pf-cards'>"+
+      perfCard(normal.length.toLocaleString(),t("Normal date attempts"),t("Correct: {0} of {1} attempts",nRight,normal.length)+" · "+t("Accuracy: {0}",perfPct(nRight,normal.length)))+
+      perfCard(train.length.toLocaleString(),t("Detailed training answers"),t("Correct: {0} of {1} recorded answers",tRight,train.length)+" · "+t("Accuracy: {0}",perfPct(tRight,train.length)))+
+      perfCard(sprints.length.toLocaleString(),t("Sprint runs"),t("Run formats recorded: {0}",Object.keys(sprintData).length))+
+      perfCard(perfDuration(allSec),t("Practice time"),t("Sum of normal solves, training and sprints"))+
+      perfCard(days.toLocaleString(),t("Active days"),t("Calendar days with at least one recorded activity"))+
+      perfCard(nTimeN?perfDuration(nMs/nTimeN):"–",t("Average time per normal solve"),t("{0} recorded durations; correct and incorrect answers included",nTimeN)+(nFast<Infinity?" · "+t("Fastest recorded answer: {0}",perfDuration(nFast)):""))+"</div>";
+
+    h+=perfPanel(t("Recent activity"),perfActivityChart(weeks),t("The bars count all recorded activities that week: normal answers, detailed training answers and sprint runs. The line shows the accuracy of normal and detailed training answers only. Sprint runs are not included in the line because a run is not an individual answer."));
+
+    // Normal date answer analysis: every row labels counts, accuracy, and duration separately.
+    var diff={easy:{n:0,r:0,sec:0,tn:0},medium:{n:0,r:0,sec:0,tn:0},hard:{n:0,r:0,sec:0,tn:0}},weekdayStats={},month={},wrongOffset={};
+    normal.forEach(function(e){
+      if(e.length>=6&&isFinite(+e[3])&&isFinite(+e[4])&&isFinite(+e[5])){
+        var di=diffInfo(+e[3],+e[4],+e[5]),a=diff[di.lvl];if(a){a.n++;if(e[2])a.r++;var sec=T(e);if(isFinite(sec)){a.sec+=sec;a.tn++}}
+        var mk=+e[4],ma=month[mk]||(month[mk]={n:0,r:0});ma.n++;if(e[2])ma.r++;
+        var wd=weekday(+e[3],+e[4],+e[5]),wa=weekdayStats[wd]||(weekdayStats[wd]={n:0,r:0});wa.n++;if(e[2])wa.r++;
+        if(!e[2]&&e.length>=8&&e[7]!=null&&isFinite(+e[7])){var off=((+e[7]-wd)%7+7)%7;if(off>3)off-=7;if(off!==0){var oa=wrongOffset[off]||(wrongOffset[off]=0);wrongOffset[off]++}}
+      }
+    });
+    var diffRows=["easy","medium","hard"].map(function(k){var a=diff[k];return [t(k.charAt(0).toUpperCase()+k.slice(1)),a.n,a.r+" / "+a.n,perfPct(a.r,a.n),a.tn?perfDuration(a.sec/a.tn):"–"]}).filter(function(r){return r[1]>0});
+    var monthRows=Object.keys(month).map(function(k){var a=month[k];return {name:MONTHS[+k],n:a.n,r:a.r}}).sort(function(a,b){return b.n-a.n}).map(function(a){return [a.name,a.n,a.r+" / "+a.n,perfPct(a.r,a.n)]});
+    var weekdayRows=Object.keys(weekdayStats).map(function(k){var a=weekdayStats[k];return {name:DAYS[+k],n:a.n,r:a.r}}).sort(function(a,b){return b.n-a.n}).map(function(a){return [a.name,a.n,a.r+" / "+a.n,perfPct(a.r,a.n)]});
+    var offsetRows=Object.keys(wrongOffset).map(function(k){return {label:perfWeekdayOffsetLabel(+k),n:wrongOffset[k]}}).sort(function(a,b){return b.n-a.n}).map(function(a){return [a.label,a.n]});
+    h+=perfPanel(t("Normal solve performance"),
+      "<h4>"+t("Accuracy and average answer time by difficulty")+"</h4>"+perfDataTable([t("Difficulty"),t("Attempts"),t("Correct / attempts"),t("Accuracy"),t("Average answer time")],diffRows,t("No normal solves recorded yet."))+
+      "<div class='pf-grid2'><div><h4>"+t("Results by month")+"</h4>"+perfDataTable([t("Month"),t("Attempts"),t("Correct / attempts"),t("Accuracy")],monthRows,t("No data yet"))+"</div>"+
+      "<div><h4>"+t("Results by weekday")+"</h4>"+perfDataTable([t("Weekday"),t("Attempts"),t("Correct / attempts"),t("Accuracy")],weekdayRows,t("No data yet"))+"</div></div>",
+      t("Average time is calculated only from answers with a saved duration. It includes correct and incorrect answers."));
+    h+=perfPanel(t("Weekday error size"),perfDataTable([t("Offset from the correct weekday"),t("Incorrect answers")],offsetRows,t("No incorrect weekday answers recorded.")),
+      t("Only incorrect normal date answers are included. “1 weekday earlier” means your selected weekday is one position before the correct weekday; “later” means one position after."));
+
+    // Detailed training answer records have been collected only since the training log was added.
+    var modeNames={date:t("Date questions"),mod:t("Mod 7"),dist:t("Distance + mod 7"),century:t("Century anchors"),daynum:t("Day ↔ number"),month:t("Month Doomsdays")};
+    var modeRows=Object.keys(modeData).map(function(k){var a=modeData[k];return [modeNames[k]||k,a.n,a.r+" / "+a.n,perfPct(a.r,a.n),a.tn?perfDuration(a.ms/a.tn/1000):"–"]}).sort(function(a,b){return b[1]-a[1]});
+    var mpRows=Object.keys(mPractice).map(function(k){var a=mPractice[k],name=MONTHS[a.monthKey%12]+" "+a.day+(a.monthKey>=12?" *":"");return [name,a.n,a.r+" / "+a.n,perfPct(a.r,a.n)]}).sort(function(a,b){return b[1]-a[1]}).slice(0,18);
+    h+=perfPanel(t("Training performance by mode"),perfDataTable([t("Mode"),t("Recorded answers"),t("Correct / attempts"),t("Accuracy"),t("Average time (recorded answers only)")],modeRows,t("No detailed training answers recorded yet.")),
+      t("These detailed training records begin with this update. Earlier Month Doomsday totals are shown separately below; old totals do not contain individual answer times."));
+    h+=perfPanel(t("Month Doomsdays by date"),perfDataTable([t("Month / date"),t("Attempts"),t("Correct / attempts"),t("Accuracy")],mpRows,t("No Month Doomsday records yet.")));
+
+    // Sprint metrics differ by format: question sprints can be perfect, time sprints are scored by correct answers.
+    var sprintRows=Object.keys(sprintData).map(function(k){var a=sprintData[k],q=k.charAt(0)==="q",label=q?t("{0} questions",+k.slice(1)):k.slice(1)+" "+t("min"),perfect=q?(a.perfect+" / "+a.n+" ("+perfPct(a.perfect,a.n)+")"):t("Not applicable"),best=q?(a.best<Infinity?perfDuration(a.best/1000):"–"):a.best+" "+t("correct answers");return [label,a.n,perfect,best]}).sort(function(a,b){return b[1]-a[1]});
+    h+=perfPanel(t("Sprint performance"),perfDataTable([t("Sprint format"),t("Runs played"),t("Perfect question runs"),t("Best result")],sprintRows,t("No sprint runs recorded yet.")),
+      t("For question sprints, a perfect run means every answer was correct. Timed sprints are ranked by the number of correct answers, not by a success percentage."));
+
+    // Display recorded time separately by activity type, with units in the column heading.
+    var timeRows=[[t("Normal date solves"),perfDuration(normalSec)],[t("Training"),perfDuration(trainSec)],[t("Sprints"),perfDuration(sprintSec)],[t("Total"),perfDuration(allSec)]];
+    h+=perfPanel(t("Time spent by activity"),perfDataTable([t("Activity"),t("Total time")],timeRows),
+      t("Practice time is the sum of normal-solve time, training time and sprint time."));
+    h+="<p class='pf-note'>"+t("Only activity recorded by this app is included. Older training modes did not store per-answer records.")+"</p>";
+    body.innerHTML=h;
+  }
+  $("perfBtn").onclick=function(){renderPerformance();$("performance").classList.add("open")};
+  $("perfClose").onclick=function(){$("performance").classList.remove("open")};
   function renderStats(){
     var timed=st.log.filter(isTimedLog),L=timed.filter(function(e){return e[2]}),box=$("stBody");chartData=null;
     if(!L.length){box.innerHTML="<p class='empty'>"+t("No correct timed answers yet. Turn on the timer in Settings and your answer times will be logged here.")+"</p>";return}
@@ -2391,7 +2763,7 @@ body{background:var(--bg)}
 
   $("nextBtn").onclick=next;
   document.addEventListener("keydown",function(e){
-    if(["settings","explain","stats","confirm","trPop","dtPop","sprint","spRes","history","howto","shotPop"].some(function(i){return $(i).classList.contains("open")}))return;
+    if(["settings","explain","stats","performance","confirm","trPop","dtPop","sprint","spRes","history","howto","shotPop"].some(function(i){return $(i).classList.contains("open")}))return;
     if(e.key==="Enter"&&locked){next();return}
     if(e.key>="0"&&e.key<="6")answer(+e.key);
   });
@@ -2740,9 +3112,9 @@ i.hm.fut{background:none;border-color:transparent}
 
 <style>
 /* custom hover card for the history page, same look as the chart tooltip */
-#hiTip{position:fixed;display:none;z-index:9;pointer-events:none;background:var(--card);border:1px solid var(--line);border-left:4px solid #cf7845;border-radius:10px;padding:7px 12px;box-shadow:0 8px 22px rgba(0,0,0,.4);color:var(--ink);white-space:nowrap;font:600 13px/1.35 Inter,ui-sans-serif,system-ui,sans-serif}
-#hiTip .tl{font-weight:700}
-#hiTip .tb{margin-top:2px;color:var(--soft);font-weight:500;font-size:12px}
+#hiTip,#pfTip{position:fixed;display:none;z-index:12;pointer-events:none;background:var(--card);border:1px solid var(--line);border-left:4px solid #cf7845;border-radius:10px;padding:7px 12px;box-shadow:0 8px 22px rgba(0,0,0,.4);color:var(--ink);white-space:nowrap;font:600 13px/1.35 Inter,ui-sans-serif,system-ui,sans-serif}
+#hiTip .tl,#pfTip .tl{font-weight:700}
+#hiTip .tb,#pfTip .tb{margin-top:2px;color:var(--soft);font-weight:500;font-size:12px}
 i.hm[data-ti]{cursor:pointer}
 i.hm[data-ti]:hover{outline:2px solid var(--ink);outline-offset:1px}
 .hcards .card[data-ti]{cursor:pointer;transition:border-color .15s}
